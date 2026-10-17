@@ -1,0 +1,69 @@
+
+==== 2026-10-01 17:01:19 | mode=run, replicates 101-150 of 500, N_PATIENTS=all, cores=16 ====
+R version 4.4.0 (2024-04-24); msm 1.8.2; expm 1.0.0; host cpu020
+Truth (reference-group rates and log-HRs, from M1dx_msm_hom.rds):
+ transition         a beta_sex beta_htn
+       1->2 0.2502650  -0.0084  -0.0095
+       1->6 0.0119623   0.2369  -0.3485
+       2->3 0.1187410   0.0122   0.0255
+       2->6 0.0116589   0.3428  -0.3001
+       3->4 0.1137490   0.0449  -0.0163
+       3->6 0.0101407   0.3882  -0.0137
+       4->5 0.1163860   0.0575   0.0623
+       4->6 0.0071111   0.6667   0.0853
+       5->6 0.0596628  -0.0363   0.0408
+Design: 22360 of 22360 patients, 2571952 observation times (real ages/covariates; only the first observed state is reused)
+  male 58.8%, htn_baseline 87.0%; first state: 1:20821 2:1504 3:35
+  496 distinct interval lengths (days); max visits per patient 2128
+Replicates 101-150: 0 already on disk; 50 to run.
+Replicate 101: rows=2146012 | sim 0.0 min, total 3.1 min | convergence=0 foundse=TRUE | 17:04
+Replicate 102: rows=2145099 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 17:04
+Replicate 103: rows=2154838 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 17:04
+Replicate 104: rows=2165847 | sim 0.0 min, total 3.1 min | convergence=0 foundse=TRUE | 17:04
+Replicate 105: rows=2142473 | sim 0.0 min, total 3.3 min | convergence=0 foundse=TRUE | 17:04
+Replicate 106: rows=2163453 | sim 0.0 min, total 3.2 min | convergence=0 foundse=TRUE | 17:04
+Replicate 107: rows=2130345 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 17:04
+Replicate 108: rows=2145340 | sim 0.0 min, total 3.1 min | convergence=0 foundse=TRUE | 17:04
+Replicate 109: rows=2164711 | sim 0.0 min, total 3.2 min | convergence=0 foundse=TRUE | 17:04
+Replicate 110: rows=2151437 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 17:04
+Replicate 111: rows=2153213 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 17:04
+Replicate 112: rows=2144971 | sim 0.0 min, total 3.1 min | convergence=0 foundse=TRUE | 17:04
+Replicate 113: rows=2149866 | sim 0.1 min, total 3.0 min | convergence=0 foundse=TRUE | 17:04
+Replicate 114: rows=2147280 | sim 0.0 min, total 3.2 min | convergence=0 foundse=TRUE | 17:04
+Replicate 115: rows=2145255 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:04
+Replicate 116: rows=2157184 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:04
+Replicate 117: rows=2165844 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:07
+Replicate 118: rows=2157210 | sim 0.1 min, total 2.9 min | convergence=0 foundse=TRUE | 17:07
+Replicate 119: rows=2153125 | sim 0.1 min, total 3.2 min | convergence=0 foundse=TRUE | 17:07
+Replicate 120: rows=2161183 | sim 0.1 min, total 3.2 min | convergence=0 foundse=TRUE | 17:07
+Replicate 121: rows=2151880 | sim 0.1 min, total 2.9 min | convergence=0 foundse=TRUE | 17:07
+Replicate 122: rows=2144703 | sim 0.1 min, total 3.3 min | convergence=0 foundse=TRUE | 17:07
+Replicate 123: rows=2148244 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:07
+Replicate 124: rows=2168415 | sim 0.1 min, total 3.2 min | convergence=0 foundse=TRUE | 17:07
+Replicate 125: rows=2147334 | sim 0.1 min, total 3.0 min | convergence=0 foundse=TRUE | 17:07
+Replicate 126: rows=2152602 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:07
+Replicate 127: rows=2147170 | sim 0.1 min, total 2.9 min | convergence=0 foundse=TRUE | 17:07
+Replicate 128: rows=2154871 | sim 0.1 min, total 3.2 min | convergence=0 foundse=TRUE | 17:07
+Replicate 129: rows=2156010 | sim 0.1 min, total 3.0 min | convergence=0 foundse=TRUE | 17:07
+Replicate 130: rows=2161146 | sim 0.1 min, total 3.0 min | convergence=0 foundse=TRUE | 17:07
+Replicate 131: rows=2156671 | sim 0.1 min, total 2.9 min | convergence=0 foundse=TRUE | 17:07
+Replicate 132: rows=2162916 | sim 0.0 min, total 3.2 min | convergence=0 foundse=TRUE | 17:08
+Replicate 133: rows=2141920 | sim 0.1 min, total 2.9 min | convergence=0 foundse=TRUE | 17:10
+Replicate 134: rows=2156831 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:10
+Replicate 135: rows=2151136 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:10
+Replicate 136: rows=2149326 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:10
+Replicate 137: rows=2144499 | sim 0.1 min, total 3.3 min | convergence=0 foundse=TRUE | 17:10
+Replicate 138: rows=2135819 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:10
+Replicate 139: rows=2151062 | sim 0.1 min, total 3.3 min | convergence=0 foundse=TRUE | 17:11
+Replicate 140: rows=2148316 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:10
+Replicate 141: rows=2157285 | sim 0.1 min, total 3.0 min | convergence=0 foundse=TRUE | 17:10
+Replicate 142: rows=2162032 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:10
+Replicate 143: rows=2153916 | sim 0.1 min, total 3.2 min | convergence=0 foundse=TRUE | 17:10
+Replicate 144: rows=2147419 | sim 0.1 min, total 2.9 min | convergence=0 foundse=TRUE | 17:10
+Replicate 145: rows=2153589 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:10
+Replicate 146: rows=2145647 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 17:10
+Replicate 147: rows=2157702 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 17:11
+Replicate 148: rows=2155671 | sim 0.0 min, total 3.1 min | convergence=0 foundse=TRUE | 17:11
+Replicate 149: rows=2148077 | sim 0.1 min, total 2.6 min | convergence=0 foundse=TRUE | 17:12
+Replicate 150: rows=2152232 | sim 0.1 min, total 2.5 min | convergence=0 foundse=TRUE | 17:13 
+Run finished 2026-10-01 17:13:10 (aggregation skipped in run mode)

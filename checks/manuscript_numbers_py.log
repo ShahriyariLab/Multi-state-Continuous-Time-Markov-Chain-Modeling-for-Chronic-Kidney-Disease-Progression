@@ -1,0 +1,4 @@
+HTN at entry: 19452 (87.0%) | later HTN during follow-up: 425 (1.9%) | person-years after later onset 5404 of 299119 (1.81%)
+analytic patients with a transplant record: 6765 (30.3%); of whom died on/after the transplant: 3645
+deaths in panel: 3882
+patient-level CV: n 22360 mean 6.474e-05 median 6.098e-05 sd 0.0101 IQR [-2.605e-04, 4.227e-04] se 6.756e-05 normal CI [-6.769e-05, 1.972e-04] >0 12213 (54.6%) bootstrap CI [-5.997e-05, 1.960e-04]

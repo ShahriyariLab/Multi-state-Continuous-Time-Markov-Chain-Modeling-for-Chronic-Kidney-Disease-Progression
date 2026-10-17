@@ -1,0 +1,70 @@
+Repeats: 10 | folds: 5 | tasks: 50 | parallel workers: 10 | base seed: 42
+Loading data...
+  Rows: 2571952 | Patients: 22360
+
+Generating 10 stratified 5-fold partitions...
+Repeat 1 fold × initial-stage distribution:
+    InitStage
+Fold    1    2    3
+   1 4165  301    7
+   2 4164  301    7
+   3 4164  301    7
+   4 4164  301    7
+   5 4164  300    7
+
+Running 50 tasks across 10 workers...
+Parallel fitting done in 9622.3 s (wall clock).
+M1 returned fits: 50 / 50   |   M0 returned fits: 50 / 50
+Optimizer return code 0: M1 50 / 50, M0 50 / 50 | M1 positive-definite Hessian: 41 / 50
+  M1 splits without a positive-definite Hessian (point estimates kept, no standard errors): (1,5) (2,4) (3,2) (4,1) (6,1) (7,4) (8,5) (9,5) (10,4) 
+  (repeat=2, fold=2) M1: OK on 'V_init x1' after: gen.inits=TRUE: numerical overflow in calculating likelihood
+
+
+Per-task metrics (first 10 rows):
+   repeat_idx fold llpern_m1_train   llpern_m1   llpern_m0
+1           1    1     -0.08986526 -0.09059970 -0.09060889
+2           1    2     -0.09003829 -0.08990498 -0.08993503
+3           1    3     -0.08994364 -0.09028510 -0.09029580
+4           1    4     -0.09043451 -0.08836411 -0.08839612
+5           1    5     -0.08977065 -0.09100245 -0.09103006
+6           2    1     -0.08985693 -0.09063933 -0.09066286
+7           2    2     -0.09016005 -0.08943050 -0.08945645
+8           2    3     -0.08983207 -0.09074719 -0.09076789
+9           2    4     -0.09020569 -0.08925139 -0.08926288
+10          2    5     -0.08999512 -0.09007844 -0.09010183
+
+M1 > M0 in 48 / 50 splits
+
+=== Stratified held-out LL/observation: by outcome type ===
+        group     n_m1 ll_per_obs_m1     n_m0 ll_per_obs_m0       ll_diff
+1       death    38820   -7.20839297    38820   -7.22307948  1.468650e-02
+2 progression   429840   -3.63719550   429840   -3.63740526  2.097635e-04
+3  same-state 25027260   -0.01805852 25027260   -0.01805301 -5.507428e-06
+
+=== Stratified held-out LL/observation: by starting state ===
+  group    n_m1 ll_per_obs_m1    n_m0 ll_per_obs_m0       ll_diff
+1     1 3293300   -0.20178690 3293300   -0.20180512  1.822963e-05
+2     2 7151410   -0.09946674 7151410   -0.09949384  2.709829e-05
+3     3 8840380   -0.07410878 8840380   -0.07412758  1.879884e-05
+4     4 5034650   -0.04564620 5034650   -0.04566896  2.276570e-05
+5     5 1176180   -0.02921536 1176180   -0.02920501 -1.035040e-05
+
+=== Stratified held-out LL/observation: by prediction-horizon quartile ===
+             group    n_m1 ll_per_obs_m1    n_m0 ll_per_obs_m0      ll_diff
+1  (0.0192,0.0575] 5396570   -0.09238417 5396570   -0.09239908 1.490940e-05
+2  (0.0575,0.0958] 6789510   -0.07545191 6789510   -0.07545524 3.330259e-06
+3    (0.0958,4.52] 5847940   -0.18736324 5847940   -0.18742289 5.965433e-05
+4 [0.00274,0.0192] 7461900   -0.02528432 7461900   -0.02529377 9.452491e-06
+Saved: M1dx_cv_stratified_{outcome,startstate,horizon}.csv
+
+=== Patient-level comparison (n = 22360 patients) ===
+  Mean per-patient (M1-M0) LL/observation advantage: 0.00006
+  Patients with M1 > M0 on average: 12213 / 22360 (54.6%)
+  Patient-level bootstrap (2000 resamples) 95% CI for mean advantage: [-0.00006, 0.00020]
+Saved: M1dx_cv_patient_level.csv, M1dx_cv_patient_level_summary.csv
+
+Loading final model from /home/qiumengli_umass_edu/Projects/CKD/revise2/results/M1dx_msm_hom.rds
+Saved: /home/qiumengli_umass_edu/Projects/CKD/revise2/results/cv_10x5/M1dx_cv_metrics.csv  (50 rows + mean/sd)
+Saved: /home/qiumengli_umass_edu/Projects/CKD/revise2/results/cv_10x5/M1dx_cv_params.csv  (50 rows + mean/sd + full)
+Saved: M1dx_cv_oos_prevalence_summary.csv
+===== Done =====

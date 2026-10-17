@@ -1,0 +1,70 @@
+Gompertz grid (h = 0.05) built in 0.6 s
+Step check: max |P(h=0.05) - P(h=0.01)| = 6.53e-08 over 212 cases; max |row sum - 1| = 6.88e-15
+  age 40: 3126 evaluable patients
+  age 45: 5067 evaluable patients
+  age 50: 7034 evaluable patients
+  age 55: 8570 evaluable patients
+  age 60: 9136 evaluable patients
+  age 65: 9027 evaluable patients
+  age 70: 8326 evaluable patients
+  age 75: 7309 evaluable patients
+  age 80: 6317 evaluable patients
+  age 85: 5403 evaluable patients
+
+Observed (%):
+   State 1 State 2 State 3 State 4 State 5 State 6
+40   19.42   41.71   24.34    9.02    3.07    2.43
+45   18.06   39.69   24.67    9.83    3.91    3.85
+50   16.72   37.76   26.37    9.98    3.91    5.26
+55   14.62   35.44   25.55   11.41    4.49    8.48
+60   12.26   31.94   25.56   11.94    4.98   13.32
+65   10.38   28.18   24.48   12.30    4.99   19.67
+70    8.65   23.68   22.74   11.81    4.70   28.43
+75    6.23   20.29   19.25   10.79    4.31   39.13
+80    4.40   15.31   15.66    9.28    3.85   51.51
+85    2.70   10.72   11.79    5.90    3.13   65.76
+
+Expected, M1 (%):
+   State 1 State 2 State 3 State 4 State 5 State 6
+40   18.12   41.02   23.89    8.79    3.21    4.97
+45   16.49   39.17   24.59   10.02    4.05    5.68
+50   14.81   37.35   25.79   10.26    4.41    7.39
+55   12.81   34.97   26.26   11.53    4.77    9.67
+60   10.84   31.80   26.20   11.91    5.21   14.04
+65    9.06   28.65   25.30   12.11    5.26   19.63
+70    7.56   24.41   22.72   12.06    5.26   27.99
+75    5.83   19.98   19.90   10.73    4.97   38.59
+80    4.21   15.83   16.17    8.94    4.45   50.41
+85    2.52   10.62   12.36    6.43    3.58   64.49
+
+Expected, Gompertz (%):
+   State 1 State 2 State 3 State 4 State 5 State 6
+40   18.20   41.87   24.47    8.73    3.39    3.35
+45   16.59   39.82   25.08    9.98    4.23    4.31
+50   14.90   37.80   26.18   10.24    4.56    6.32
+55   12.88   35.22   26.53   11.53    4.89    8.95
+60   10.88   31.86   26.33   11.94    5.28   13.72
+65    9.07   28.51   25.27   12.14    5.28   19.73
+70    7.53   24.13   22.54   12.10    5.21   28.50
+75    5.77   19.59   19.61   10.76    4.86   39.41
+80    4.12   15.38   15.80    8.96    4.29   51.44
+85    2.44   10.20   11.97    6.43    3.42   65.55
+
+Calibration (percentage points; signed = predicted - observed):
+                    model      state RMSE_pp MAE_pp MeanSignedErr_pp
+           M1 homogeneous    State 1    1.27   1.12            -1.12
+           M1 homogeneous    State 2    0.48   0.43            -0.09
+           M1 homogeneous    State 3    0.56   0.50             0.28
+           M1 homogeneous    State 4    0.26   0.22             0.05
+           M1 homogeneous    State 5    0.42   0.38             0.38
+           M1 homogeneous    State 6    1.40   1.18             0.50
+           M1 homogeneous All states    0.85   0.64             0.00
+ Full-transition Gompertz    State 1    1.23   1.11            -1.11
+ Full-transition Gompertz    State 2    0.34   0.27            -0.04
+ Full-transition Gompertz    State 3    0.51   0.41             0.34
+ Full-transition Gompertz    State 4    0.26   0.22             0.05
+ Full-transition Gompertz    State 5    0.42   0.41             0.41
+ Full-transition Gompertz    State 6    0.52   0.40             0.34
+ Full-transition Gompertz All states    0.63   0.47             0.00
+
+Wrote results/prev_cmp_*.csv and results/prev_cmp_M1_{cv,vs_gompertz}.{pdf,eps}

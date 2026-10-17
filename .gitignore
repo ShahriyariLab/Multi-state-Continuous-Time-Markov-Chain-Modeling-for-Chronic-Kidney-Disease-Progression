@@ -1,25 +1,10 @@
-# Ignore everything by default, then explicitly allow selected folders/files
-/*
-
-# Keep git metadata
-!/.gitignore
-!/.git
-
-# Keep README
-!/README.md
-
-# Allow selected project folders
-!/data_processed/
-!/data_processed/**
-!/results/
-!/results/**
-!/scripts/
-!/scripts/**
-
-# Ignore some common environment and editor files just in case
-*.py[cod]
+# Raw Synthea export and the Synthea jar are archived on Zenodo (too large for GitHub)
+/synthea_output/csv/
+/synthea_v4.0.0.jar
+# Unpacked analytic panel (the repository ships data_processed/ckd_panel_dx_nothin.csv.gz)
+/data_processed/ckd_panel_dx_nothin.csv
+/data_processed/cache/
 __pycache__/
-.venv/
-venv/
-env/
+*.py[cod]
 .DS_Store
+.Rhistory

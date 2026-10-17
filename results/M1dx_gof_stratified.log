@@ -1,0 +1,116 @@
+Stratified observed-vs-expected transition check (homogeneous M1)
+=================================================================
+
+Panel: 2571952 rows, 22360 patients
+Consecutive observation pairs: 2549592
+  observed outcomes: stay 2502726, progression 42984, death 3882
+
+  covariate pattern sex=0 htn=0: 202478 pairs, 347 distinct dt
+  covariate pattern sex=0 htn=1: 843626 pairs, 401 distinct dt
+  covariate pattern sex=1 htn=0: 243333 pairs, 381 distinct dt
+  covariate pattern sex=1 htn=1: 1260155 pairs, 418 distinct dt
+
+
+=== By age at the start of the interval ===
+ stratum n_pairs O_stay   E_stay O_prog  E_prog O_death E_death resid_stay
+     <50  515411 501215 500777.4  13808 13558.6     388  1075.0       0.62
+   50-59  584759 572363 572263.1  11525 11469.8     871  1026.2       0.13
+   60-69  595795 585240 585639.5   9419  9256.2    1136   899.3      -0.52
+   70-79  464506 458429 458817.7   5206  5152.7     871   535.6      -0.57
+    >=80  389121 385479 385713.5   3026  3063.3     616   344.2      -0.38
+ resid_prog resid_death chisq_contrib
+       2.14      -20.95        444.00
+       0.52       -4.84         23.74
+       1.69        7.89         65.41
+       0.74       14.49        210.93
+      -0.67       14.65        215.14
+
+
+=== By interval length dt (years) ===
+ stratum n_pairs  O_stay    E_stay O_prog  E_prog O_death E_death resid_stay
+    <0.4 2366490 2335489 2341479.2  27341 22517.1    3660  2493.8      -3.91
+ 0.4-0.5   57379   54236   53357.8   3072  3727.2      71   294.1       3.80
+ 0.5-0.6   27850   25751   25332.9   2054  2342.0      45   175.1       2.63
+ 0.6-1.0   65566   58619   56941.5   6856  8063.2      91   561.4       7.03
+    >1.0   32307   28631   26099.9   3661  5851.1      15   356.0      15.67
+ resid_prog resid_death chisq_contrib
+      32.15       23.35       1594.18
+     -10.73      -13.01        298.83
+      -5.95       -9.83        138.99
+     -13.44      -19.85        624.27
+     -28.63      -18.07       1391.90
+
+
+=== By starting state ===
+ stratum n_pairs O_stay   E_stay O_prog  E_prog O_death E_death resid_stay
+ Stage 1  329330 311034 311218.9  17548 17324.8     748   786.3      -0.33
+ Stage 2  715141 700778 701085.5  13122 12835.5    1241  1220.0      -0.37
+ Stage 3  884038 873945 874193.7   9068  8840.8    1025  1003.4      -0.27
+ Stage 4  503465 499881 499624.5   3246  3499.3     338   341.1       0.36
+ Stage 5  117618 117088 117088.5      0     0.0     530   529.5       0.00
+ resid_prog resid_death chisq_contrib
+       1.70       -1.37          4.85
+       2.53        0.60          6.89
+       2.42        0.68          6.37
+      -4.28       -0.17         18.50
+         NA        0.02          0.00
+
+
+=== By covariate group ===
+        stratum n_pairs  O_stay    E_stay O_prog  E_prog O_death E_death
+ Female, no HTN  202478  199805  199834.7   2470  2434.2     203   209.1
+   Male, no HTN  243333  240015  240052.6   2968  2936.9     350   343.5
+    Female, HTN  843626  827894  828065.9  14666 14501.1    1066  1059.0
+      Male, HTN 1260155 1235012 1235258.0  22880 22628.3    2263  2268.7
+ resid_stay resid_prog resid_death chisq_contrib
+      -0.07       0.73       -0.42          0.71
+      -0.08       0.57        0.35          0.46
+      -0.19       1.37        0.22          1.96
+      -0.22       1.67       -0.12          2.86
+
+
+=== Full 5x6 observed vs expected transition counts ===
+
+Observed:
+         to 1   to 2   to 3   to 4   to 5 to 6
+from 1 311034  17103    438      7      0  748
+from 2      0 700778  12978    142      2 1241
+from 3      0      0 873945   8773    295 1025
+from 4      0      0      0 499881   3246  338
+from 5      0      0      0      0 117088  530
+
+Expected:
+           to 1     to 2     to 3     to 4     to 5   to 6
+from 1 311218.9  16673.7    630.7     19.9      0.6  786.3
+from 2      0.0 701085.5  12502.5    323.3      9.7 1220.0
+from 3      0.0      0.0 874193.7   8712.4    128.4 1003.4
+from 4      0.0      0.0      0.0 499624.5   3499.3  341.1
+from 5      0.0      0.0      0.0      0.0 117088.5  529.5
+
+Pearson residual (O-E)/sqrt(E):
+       to 1 to 2 to 3  to 4 to 5 to 6
+from 1 -0.3  3.3 -7.7  -2.9 -0.8 -1.4
+from 2   NA -0.4  4.3 -10.1 -2.5  0.6
+from 3   NA   NA -0.3   0.6 14.7  0.7
+from 4   NA   NA   NA   0.4 -4.3 -0.2
+from 5   NA   NA   NA    NA  0.0  0.0
+
+=== Timing of the observed forward pairs behind each transition ===
+ transition steps     n median_dt_yr pct_dt_lt_0.1 pct_same_bin
+       1->2     1 17103        0.534          12.7         24.8
+       2->3     1 12978        0.268          25.3         42.2
+       3->4     1  8773        0.057          93.7         87.7
+       4->5     1  3246        0.052          97.3         89.5
+       1->3     2   438        0.709           0.9          9.4
+       2->4     2   142        0.063          87.3         85.2
+       3->5     2   295        0.074          99.0         87.1
+       1->4     3     7        0.038         100.0         85.7
+       2->5     3     2        0.049         100.0        100.0
+
+
+Overall observed vs expected:
+  stay:        O =  2502726   E =  2503211.2   resid =     -0.3
+  progression: O =    42984   E =    42500.5   resid =      2.3
+  death:       O =     3882   E =     3880.3   resid =      0.0
+
+Saved: M1dx_gof_stratified_{age,interval,startstate,covariate}.csv

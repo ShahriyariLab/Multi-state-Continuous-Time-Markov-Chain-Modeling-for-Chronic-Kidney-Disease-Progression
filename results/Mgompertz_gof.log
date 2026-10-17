@@ -1,0 +1,44 @@
+Full Gompertz GOF (nhm fit): substeps of at most 0.02 yr with midpoint ages
+Panel: /Users/qiumengli/Projects/CKD/revise2/data_processed/ckd_panel_dx_nothin.csv 
+Model: /Users/qiumengli/Projects/CKD/revise2/results/Mgompertz_nhm.rds 
+Patients: 22360 | pairs: 2549592 
+Uniformization vs matrix exponential: 203 pairs; max absolute error = 7.181145e-12 
+Substep 0.02 vs 0.004 yr: max absolute difference = 2.550099e-09 
+Scored 50000 / 2549592 pairs
+Scored 550000 / 2549592 pairs
+Scored 1050000 / 2549592 pairs
+Scored 1550000 / 2549592 pairs
+Scored 2050000 / 2549592 pairs
+Scored 2549592 / 2549592 pairs
+
+By age 
+ stratum O_stay E_stay O_prog   E_prog O_death E_death n_pairs resid_stay
+     <50 501215 501148  13808 13685.33     388 577.766  515411  0.0947811
+   50-59 572363 572449  11525 11473.52     871 836.280  584759 -0.1139331
+   60-69 585240 585601   9419  9217.63    1136 976.119  595795 -0.4720711
+   70-79 458429 458628   5206  5113.32     871 764.313  464506 -0.2943959
+    >=80 385479 385367   3026  3030.77     616 723.226  389121  0.1804040
+ resid_prog resid_death
+  1.0485957    -7.89484
+  0.4806304     1.20060
+  2.0974090     5.11737
+  1.2961485     3.85900
+ -0.0865544    -3.98716
+
+By interval 
+ stratum  O_stay    E_stay O_prog   E_prog O_death  E_death n_pairs resid_stay
+    <0.4 2335489 2341363.6  27341 22500.52    3660 2625.922 2366490   -3.83920
+ 0.4-0.5   54236   53376.8   3072  3726.16      71  276.076   57379    3.71909
+ 0.5-0.6   25751   25345.2   2054  2342.88      45  161.942   27850    2.54908
+ 0.6-1.0   58619   56976.4   6856  8071.18      91  518.410   65566    6.88149
+    >1.0   28631   26131.8   3661  5879.82      15  295.355   32307   15.46009
+ resid_prog resid_death
+    32.2695    20.17960
+   -10.7165   -12.34241
+    -5.9681    -9.18947
+   -13.5261   -18.77190
+   -28.9361   -16.31310
+
+Reconstructed -2logL: 458036 | nhm fit: 458036.1 | difference: -0.06161544 
+Residuals are descriptive diagnostics, not independent-cell significance tests.
+Elapsed minutes: 0.3475514 

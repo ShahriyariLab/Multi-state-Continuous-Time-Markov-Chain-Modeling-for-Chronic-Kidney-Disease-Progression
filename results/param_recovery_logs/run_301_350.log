@@ -1,0 +1,69 @@
+
+==== 2026-10-01 18:09:12 | mode=run, replicates 301-350 of 500, N_PATIENTS=all, cores=16 ====
+R version 4.4.0 (2024-04-24); msm 1.8.2; expm 1.0.0; host umd-cscdr-cpu041
+Truth (reference-group rates and log-HRs, from M1dx_msm_hom.rds):
+ transition         a beta_sex beta_htn
+       1->2 0.2502650  -0.0084  -0.0095
+       1->6 0.0119623   0.2369  -0.3485
+       2->3 0.1187410   0.0122   0.0255
+       2->6 0.0116589   0.3428  -0.3001
+       3->4 0.1137490   0.0449  -0.0163
+       3->6 0.0101407   0.3882  -0.0137
+       4->5 0.1163860   0.0575   0.0623
+       4->6 0.0071111   0.6667   0.0853
+       5->6 0.0596628  -0.0363   0.0408
+Design: 22360 of 22360 patients, 2571952 observation times (real ages/covariates; only the first observed state is reused)
+  male 58.8%, htn_baseline 87.0%; first state: 1:20821 2:1504 3:35
+  496 distinct interval lengths (days); max visits per patient 2128
+Replicates 301-350: 0 already on disk; 50 to run.
+Replicate 301: rows=2161896 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:12
+Replicate 302: rows=2160102 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:12
+Replicate 303: rows=2156186 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:12
+Replicate 304: rows=2154489 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:12
+Replicate 305: rows=2159682 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:12
+Replicate 306: rows=2154552 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:12
+Replicate 307: rows=2142583 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:12
+Replicate 308: rows=2146608 | sim 0.0 min, total 2.7 min | convergence=0 foundse=TRUE | 18:12
+Replicate 309: rows=2159741 | sim 0.0 min, total 2.6 min | convergence=0 foundse=TRUE | 18:12
+Replicate 310: rows=2152262 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:12
+Replicate 311: rows=2152951 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:12
+Replicate 312: rows=2146366 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:12
+Replicate 313: rows=2143742 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:12
+Replicate 314: rows=2155535 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:12
+Replicate 315: rows=2157321 | sim 0.0 min, total 3.1 min | convergence=0 foundse=TRUE | 18:12
+Replicate 316: rows=2153159 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:12
+Replicate 317: rows=2147915 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:14
+Replicate 318: rows=2150775 | sim 0.1 min, total 2.8 min | convergence=0 foundse=TRUE | 18:14
+Replicate 319: rows=2154651 | sim 0.1 min, total 2.7 min | convergence=0 foundse=TRUE | 18:14
+Replicate 320: rows=2160765 | sim 0.1 min, total 2.8 min | convergence=0 foundse=TRUE | 18:15
+Replicate 321: rows=2160351 | sim 0.1 min, total 3.1 min | convergence=0 foundse=TRUE | 18:15
+Replicate 322: rows=2142212 | sim 0.1 min, total 2.8 min | convergence=0 foundse=TRUE | 18:15
+Replicate 323: rows=2144358 | sim 0.1 min, total 2.8 min | convergence=0 foundse=TRUE | 18:15
+Replicate 324: rows=2153412 | sim 0.1 min, total 2.7 min | convergence=0 foundse=TRUE | 18:15
+Replicate 325: rows=2147458 | sim 0.0 min, total 2.7 min | convergence=0 foundse=TRUE | 18:15
+Replicate 326: rows=2160445 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:15
+Replicate 327: rows=2155704 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:15
+Replicate 328: rows=2153271 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:15
+Replicate 329: rows=2154116 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:15
+Replicate 330: rows=2154663 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:15
+Replicate 331: rows=2158267 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:15
+Replicate 332: rows=2154469 | sim 0.0 min, total 2.7 min | convergence=0 foundse=TRUE | 18:15
+Replicate 333: rows=2153366 | sim 0.0 min, total 2.7 min | convergence=0 foundse=TRUE | 18:17
+Replicate 334: rows=2155281 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:17
+Replicate 335: rows=2147680 | sim 0.0 min, total 2.7 min | convergence=0 foundse=TRUE | 18:17
+Replicate 336: rows=2143408 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:17
+Replicate 337: rows=2149158 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:17
+Replicate 338: rows=2151284 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:18
+Replicate 339: rows=2153226 | sim 0.0 min, total 2.7 min | convergence=0 foundse=TRUE | 18:17
+Replicate 340: rows=2149254 | sim 0.0 min, total 3.1 min | convergence=0 foundse=TRUE | 18:18
+Replicate 341: rows=2159653 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:18
+Replicate 342: rows=2140085 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:18
+Replicate 343: rows=2119690 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:18
+Replicate 344: rows=2158075 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:18
+Replicate 345: rows=2138017 | sim 0.0 min, total 2.9 min | convergence=0 foundse=TRUE | 18:18
+Replicate 346: rows=2150879 | sim 0.1 min, total 2.8 min | convergence=0 foundse=TRUE | 18:18
+Replicate 347: rows=2141729 | sim 0.0 min, total 3.0 min | convergence=0 foundse=TRUE | 18:18
+Replicate 348: rows=2172096 | sim 0.0 min, total 2.8 min | convergence=0 foundse=TRUE | 18:18
+Replicate 349: rows=2157292 | sim 0.1 min, total 2.3 min | convergence=0 foundse=TRUE | 18:19
+Replicate 350: rows=2152518 | sim 0.1 min, total 2.3 min | convergence=0 foundse=TRUE | 18:19 
+Run finished 2026-10-01 18:19:54 (aggregation skipped in run mode)

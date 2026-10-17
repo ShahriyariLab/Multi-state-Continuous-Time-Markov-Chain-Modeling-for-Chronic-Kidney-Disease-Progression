@@ -1,0 +1,174 @@
+Loading data...
+  Rows: 2571952 | Patients: 22360
+  State counts:
+
+     1      2      3      4      5      6 
+331855 719385 887396 508803 120631   3882 
+
+--- Observed Transition Counts ---
+Transition count matrix (rows=From, cols=To):
+    To
+From      1      2      3      4      5      6
+   1 311034  17103    438      7      0    748
+   2      0 700778  12978    142      2   1241
+   3      0      0 873945   8773    295   1025
+   4      0      0      0 499881   3246    338
+   5      0      0      0      0 117088    530
+
+Allowed M1 arcs — observed counts:
+ transition count
+       1->2 17103
+       2->3 12978
+       3->4  8773
+       4->5  3246
+       1->6   748
+       2->6  1241
+       3->6  1025
+       4->6   338
+       5->6   530
+
+--- Transition breakdown by sex and hypertension ---
+ transition total  male female htn_yes htn_no
+       1->2 17103 10108   6995   14890   2213
+       2->3 12978  7780   5198   11345   1633
+       3->4  8773  5366   3407    7664   1109
+       4->5  3246  2031   1215    2831    415
+       1->6   748   484    264     623    125
+       2->6  1241   839    402    1040    201
+       3->6  1025   708    317     900    125
+       4->6   338   255     83     299     39
+       5->6   530   327    203     467     63
+
+--- Cohort Summary ---
+  Total patients : 22360
+  Male           : 13156 (58.8%)
+  Female         : 9204 (41.2%)
+  HTN at CKD dx  : 19452 (87.0%)  — Male: 11586, Female: 7866
+
+Fitting M1...
+M1 converged.
+
+
+====== M1: Complete Parameter Table ======
+Model: lambda_ij(z) = a_ij * exp(beta_ij^T z)
+Reference group: female, no HTN
+
+--- Baseline rates a_ij (at reference group) ---
+ transition     a_ij CI_lower CI_upper
+       1->2 0.250265 0.239425 0.261595
+       1->6 0.011962 0.009803 0.014598
+       2->3 0.118741 0.112768 0.125029
+       2->6 0.011659 0.009926 0.013694
+       3->4 0.113749 0.106835 0.121110
+       3->6 0.010141 0.008334 0.012339
+       4->5 0.116386 0.104352 0.129807
+       4->6 0.007111 0.004959 0.010197
+       5->6 0.059663 0.045812 0.077701
+
+--- Covariate effects: beta_ij = log(HR_ij), HR_ij = exp(beta_ij) ---
+
+        transition    covariate    beta beta_lower beta_upper     HR HR_lower
+ State 1 - State 2          sex -0.0084    -0.0386     0.0218 0.9916   0.9622
+ State 1 - State 6          sex  0.2369     0.0835     0.3903 1.2673   1.0871
+ State 2 - State 3          sex  0.0122    -0.0223     0.0467 1.0123   0.9780
+ State 2 - State 6          sex  0.3428     0.2226     0.4631 1.4089   1.2493
+ State 3 - State 4          sex  0.0449     0.0030     0.0869 1.0460   1.0030
+ State 3 - State 6          sex  0.3882     0.2551     0.5214 1.4744   1.2906
+ State 4 - State 5          sex  0.0575    -0.0104     0.1255 1.0592   0.9897
+ State 4 - State 6          sex  0.6667     0.4144     0.9190 1.9478   1.5135
+ State 5 - State 6          sex -0.0363    -0.2118     0.1391 0.9643   0.8091
+ State 1 - State 2 htn_baseline -0.0095    -0.0539     0.0349 0.9905   0.9475
+ State 1 - State 6 htn_baseline -0.3485    -0.5443    -0.1528 0.7057   0.5802
+ State 2 - State 3 htn_baseline  0.0255    -0.0259     0.0769 1.0259   0.9745
+ State 2 - State 6 htn_baseline -0.3001    -0.4568    -0.1435 0.7407   0.6333
+ State 3 - State 4 htn_baseline -0.0163    -0.0783     0.0457 0.9838   0.9247
+ State 3 - State 6 htn_baseline -0.0137    -0.2019     0.1744 0.9864   0.8172
+ State 4 - State 5 htn_baseline  0.0623    -0.0461     0.1707 1.0643   0.9550
+ State 4 - State 6 htn_baseline  0.0853    -0.2416     0.4122 1.0890   0.7854
+ State 5 - State 6 htn_baseline  0.0408    -0.2227     0.3043 1.0416   0.8003
+ HR_upper
+   1.0220
+   1.4775
+   1.0478
+   1.5889
+   1.0908
+   1.6843
+   1.1337
+   2.5068
+   1.1493
+   1.0355
+   0.8583
+   1.0799
+   0.8663
+   1.0467
+   1.1905
+   1.1861
+   1.5101
+   1.3557
+
+--- Mean Sojourn Times (4 profiles: sex x HTN) ---
+
+      profile sex htn_baseline State1_est State1_lo State1_hi State2_est
+1 sex=0 htn=0   0            0      3.813     3.652     3.982      7.669
+2 sex=1 htn=0   1            0      3.797     3.639     3.963      7.319
+3 sex=0 htn=1   0            1      3.901     3.810     3.995      7.666
+4 sex=1 htn=1   1            1      3.898     3.823     3.975      7.382
+  State2_lo State2_hi State3_est State3_lo State3_hi State4_est State4_lo
+1     7.298     8.058      8.072     7.603     8.569      8.097     7.295
+2     6.970     7.686      7.467     7.048     7.910      7.292     6.608
+3     7.464     7.873      8.203     7.940     8.474      7.598     7.199
+4     7.225     7.542      7.587     7.396     7.783      6.836     6.562
+  State4_hi State5_est State5_lo State5_hi
+1     8.988     16.761    12.870    21.828
+2     8.047     17.381    13.402    22.541
+3     8.019     16.091    13.951    18.560
+4     7.121     16.686    14.922    18.659
+
+
+========== VALIDATION ==========
+
+--- Pearson goodness-of-fit (M1) ---
+Pearson test failed: Remove any absorbing-absorbing transitions from data and refit model 
+
+--- Observed vs Expected state prevalences (Formula 5 method) ---
+Observed percentages:
+   State 1 State 2 State 3 State 4 State 5 State 6
+40   19.42   41.71   24.34    9.02    3.07    2.43
+45   18.06   39.69   24.67    9.83    3.91    3.85
+50   16.72   37.76   26.37    9.98    3.91    5.26
+55   14.62   35.44   25.55   11.41    4.49    8.48
+60   12.26   31.94   25.56   11.94    4.98   13.32
+65   10.38   28.18   24.48   12.30    4.99   19.67
+70    8.65   23.68   22.74   11.81    4.70   28.43
+75    6.23   20.29   19.25   10.79    4.31   39.13
+80    4.40   15.31   15.66    9.28    3.85   51.51
+85    2.70   10.72   11.79    5.90    3.13   65.76
+Expected percentages:
+   State 1 State 2 State 3 State 4 State 5 State 6
+40   18.12   41.02   23.89    8.79    3.21    4.97
+45   16.49   39.17   24.59   10.02    4.05    5.68
+50   14.81   37.35   25.79   10.26    4.41    7.39
+55   12.81   34.97   26.26   11.53    4.77    9.67
+60   10.84   31.80   26.20   11.91    5.21   14.04
+65    9.06   28.65   25.30   12.11    5.26   19.63
+70    7.56   24.41   22.72   12.06    5.26   27.99
+75    5.83   19.98   19.90   10.73    4.97   38.59
+80    4.21   15.83   16.17    8.94    4.45   50.41
+85    2.52   10.62   12.36    6.43    3.58   64.49
+
+Per-state calibration (percentage points):
+      state RMSE_pp MAE_pp MeanSignedErr_pp
+    State 1    1.27   1.12            -1.12
+    State 2    0.48   0.43            -0.09
+    State 3    0.56   0.50             0.28
+    State 4    0.26   0.22             0.05
+    State 5    0.42   0.38             0.38
+    State 6    1.40   1.18             0.50
+ All states    0.85   0.64             0.00
+null device 
+          1 
+null device 
+          1 
+Plots saved to: /home/qiumengli_umass_edu/Projects/CKD/revise2/results/M1dx_survival_*.pdf
+
+All results saved to: /home/qiumengli_umass_edu/Projects/CKD/revise2/results

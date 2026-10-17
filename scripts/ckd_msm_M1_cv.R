@@ -10,16 +10,19 @@
 #     M1 train LL/n, M1 test LL/n, M0 test LL/n; extract 27 parameters from M1;
 #     compute M1 expected prevalence on the val set.
 #
-# Outputs:
-#   - M1_cv_metrics.csv : 50 rows + mean/sd summary rows
-#   - M1_cv_params.csv  : 50 rows + mean/sd + full_model rows
-#   - M1_cv_ll.pdf      : box plot M0 vs M1 (50 points each, mean annotated)
-#   - M1_hr_sex.pdf, M1_hr_htn.pdf : forest plots over 50 fits
-#   - M1_prevalence.pdf : observed vs predicted prevalences with 50-fit OOS band
+# Outputs (results/cv_10x5/):
+#   - M1dx_cv_metrics.csv : 50 rows + mean/sd summary rows (Figure 2 is drawn from it by plot_cv_ll.R)
+#   - M1dx_cv_params.csv  : M1 parameter estimates of every split (interval columns NA where the Hessian is not
+#                           positive definite), optimizer code and Hessian status, + mean/sd + full-model rows
+#   - M1dx_cv_stratified_{outcome,startstate,horizon}.csv : held-out LL/pair by group
+#   - M1dx_cv_patient_level.csv, M1dx_cv_patient_level_summary.csv : patient-level comparison
+#   - M1dx_cv_oos_prevalence_summary.csv : mean and SD of the out-of-sample prevalences over the 50 splits
+#   The forest plots (Figure C1) are drawn from M1dx_cv_params.csv by plot_cv_forest.R.
 #
 # Robustness:
-#   - compute_prev: strict baseline alignment, LOCF, no look-ahead (unchanged).
-#   - Final model loaded from M1_msm_hom.rds (fit on full dataset by ckd_msm_M1.R).
+#   - compute_prev: strict baseline alignment, LOCF, no look-ahead: the
+#     "observed state near t_target" window is backward-only, [t_target-window, t_target].
+#   - Final model loaded from M1dx_msm_hom.rds (fit on full dataset by ckd_msm_M1.R).
 
 suppressPackageStartupMessages({
   library(msm)
@@ -27,30 +30,41 @@ suppressPackageStartupMessages({
 })
 
 # ── 0. Setup ──────────────────────────────────────────────────────────────────
-cat("CKD M1 — Repeated 5-Fold Cross-Validation (10 × 5 = 50 splits)\n")
+cat("CKD M1 — Repeated cross-validation\n")
 
 script_dir <- tryCatch(
   normalizePath(dirname(sub("--file=", "", commandArgs()[grep("--file=", commandArgs())]))),
   error = function(e) getwd()
 )
 data_dir <- file.path(dirname(script_dir), "data_processed")
-out_dir  <- Sys.getenv("OUT_DIR", unset = file.path(dirname(script_dir), "results"))
+out_dir  <- Sys.getenv("OUT_DIR", unset = file.path(dirname(script_dir), "results", "cv_10x5"))
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-sink(file.path(out_dir, "M1_cv.log"), split = TRUE)
+sink(file.path(out_dir, "M1dx_cv.log"), split = TRUE)
+# Full-data M1 (written by ckd_msm_M1.R); checked here so that a missing file stops the run before the fits
+rds_path <- Sys.getenv("MSM_FINAL_RDS", unset = file.path(dirname(script_dir), "results", "M1dx_msm_hom.rds"))
+if (!file.exists(rds_path)) stop(rds_path, " not found. Run ckd_msm_M1.R first.")
 
 # Knobs ───────────────────────────────────────────────────────────────────────
 N_REPEATS <- as.integer(Sys.getenv("N_REPEATS", unset = "10"))
-N_FOLDS   <- 5L
-N_TASKS   <- N_REPEATS * N_FOLDS                                 # 50
-MC_CORES  <- as.integer(Sys.getenv("MC_CORES",
-                                   unset = max(1L, min(parallel::detectCores() - 1L, N_TASKS))))
-BASE_SEED <- 42L
+N_FOLDS   <- as.integer(Sys.getenv("N_FOLDS", unset = "5"))
+BASE_SEED <- as.integer(Sys.getenv("BASE_SEED", unset = "42"))
+stopifnot(!is.na(N_REPEATS), N_REPEATS >= 1L,
+          !is.na(N_FOLDS), N_FOLDS >= 2L, !is.na(BASE_SEED))
+N_TASKS <- N_REPEATS * N_FOLDS
+allocated_cpus <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset = "1"))
+requested_cpus <- as.integer(Sys.getenv("MC_CORES", unset = as.character(allocated_cpus)))
+stopifnot(!is.na(allocated_cpus), allocated_cpus >= 1L,
+          !is.na(requested_cpus), requested_cpus >= 1L)
+MC_CORES <- min(requested_cpus, N_TASKS)
+if (nzchar(Sys.getenv("SLURM_JOB_ID"))) MC_CORES <- min(MC_CORES, allocated_cpus)
 
-cat(sprintf("Tasks: %d  |  parallel workers: %d\n", N_TASKS, MC_CORES))
+cat(sprintf("Repeats: %d | folds: %d | tasks: %d | parallel workers: %d | base seed: %d\n",
+            N_REPEATS, N_FOLDS, N_TASKS, MC_CORES, BASE_SEED))
 
 # ── 1. Load data ──────────────────────────────────────────────────────────────
 cat("Loading data...\n")
-dat <- read.csv(file.path(data_dir, "ckd_panel.csv"), stringsAsFactors = FALSE)
+panel_file <- Sys.getenv("PANEL_FILE", unset = file.path(data_dir, "ckd_panel_dx_nothin.csv"))
+dat <- read.csv(panel_file, stringsAsFactors = FALSE)
 dat$state <- as.integer(dat$state)
 dat <- dat[order(dat$patient_id, dat$age), ]
 cat(sprintf("  Rows: %d | Patients: %d\n", nrow(dat), length(unique(dat$patient_id))))
@@ -77,7 +91,7 @@ TRANS <- list(
 )
 COV_NAMES <- c("sex", "htn_baseline")
 
-# ── Helper: observed and expected prevalence matrices (unchanged) ─────────────
+# ── Helper: observed and expected prevalence matrices ──────────────────────────
 compute_prev <- function(msm_obj, dat_list, age_times, window = 2.5) {
   n_s     <- 6L
   obs_mat <- matrix(0, nrow = length(age_times), ncol = n_s)
@@ -100,9 +114,13 @@ compute_prev <- function(msm_obj, dat_list, age_times, window = 2.5) {
       } else {
         if (max(subj$age) < (t_target - window)) next
 
-        near <- subj[abs(subj$age - t_target) <= window & subj$state != n_s, , drop = FALSE]
+        # Backward-looking only: the most recent record at or before t_target,
+        # no more than `window` years stale. Never use a record after t_target
+        # (that would be look-ahead leakage into the "observed" target).
+        near <- subj[subj$age <= t_target & subj$age >= (t_target - window) &
+                       subj$state != n_s, , drop = FALSE]
         if (nrow(near) > 0) {
-          obs_state <- near$state[which.min(abs(near$age - t_target))]
+          obs_state <- near$state[which.max(near$age)]
         } else {
           obs_state <- sk
         }
@@ -131,7 +149,56 @@ compute_prev <- function(msm_obj, dat_list, age_times, window = 2.5) {
   list(obs = obs_mat, exp = exp_mat)
 }
 
-# ── Helper: held-out log-likelihood per transition ────────────────────────────
+# ── Helper: per-pair held-out log-likelihood, tagged by patient/state/horizon ─
+# One row per consecutive observation pair: patient_id, start_state, end_state,
+# dt (years), log_p = log P(end_state | start_state, dt). Used to build
+# stratified scores (same-state/progression/death, by starting state, by
+# prediction-horizon quartile) and patient-level uncertainty, all without
+# refitting anything -- these are the same pmatrix.msm evaluations compute_llpern
+# would make, just retained individually instead of pre-averaged into one number.
+compute_pair_ll <- function(msm_obj, dat_list) {
+  pid_l <- s0_l <- s1_l <- dt_l <- lp_l <- vector("list", length(dat_list))
+
+  for (i in seq_along(dat_list)) {
+    subj <- dat_list[[i]]
+    if (nrow(subj) < 2L) next
+    cov_l   <- list(sex = subj$sex[1], htn_baseline = subj$htn_baseline[1])
+    n_pairs <- nrow(subj) - 1L
+    pid_v <- character(n_pairs); s0_v <- integer(n_pairs); s1_v <- integer(n_pairs)
+    dt_v  <- numeric(n_pairs);   lp_v <- numeric(n_pairs)
+    m <- 0L
+    for (r in seq_len(n_pairs)) {
+      dt <- subj$age[r + 1L] - subj$age[r]
+      if (dt <= 0) next
+      P <- tryCatch(
+        pmatrix.msm(msm_obj, t = dt, covariates = cov_l),
+        error = function(e) NULL
+      )
+      if (is.null(P)) next
+      m <- m + 1L
+      pid_v[m] <- subj$patient_id[1]
+      s0_v[m]  <- subj$state[r]
+      s1_v[m]  <- subj$state[r + 1L]
+      dt_v[m]  <- dt
+      lp_v[m]  <- log(max(P[subj$state[r], subj$state[r + 1L]], 1e-300))
+    }
+    if (m == 0L) next
+    pid_l[[i]] <- pid_v[seq_len(m)]; s0_l[[i]] <- s0_v[seq_len(m)]
+    s1_l[[i]]  <- s1_v[seq_len(m)];  dt_l[[i]] <- dt_v[seq_len(m)]
+    lp_l[[i]]  <- lp_v[seq_len(m)]
+  }
+
+  data.frame(
+    patient_id  = unlist(pid_l, use.names = FALSE),
+    start_state = unlist(s0_l,  use.names = FALSE),
+    end_state   = unlist(s1_l,  use.names = FALSE),
+    dt          = unlist(dt_l,  use.names = FALSE),
+    log_p       = unlist(lp_l,  use.names = FALSE),
+    stringsAsFactors = FALSE
+  )
+}
+
+# ── Helper: held-out log-likelihood per observation ────────────────────────────
 compute_llpern <- function(msm_obj, dat_list) {
   ll_total <- 0
   n_trans  <- 0L
@@ -157,11 +224,14 @@ compute_llpern <- function(msm_obj, dat_list) {
 }
 
 # ── Helper: extract parameters from a fitted msm object ───────────────────────
+# When the Hessian is not positive definite (foundse = FALSE), hazard.msm returns only the HR column;
+# the point estimates are kept and the interval columns are NA.
 extract_params <- function(msm_obj, ref_cov, TRANS, COV_NAMES) {
-  V_ref   <- qmatrix.msm(msm_obj, covariates = ref_cov)$estimates
+  V_ref   <- qmatrix.msm(msm_obj, covariates = ref_cov, ci = "none")
+  if (is.list(V_ref)) V_ref <- V_ref$estimates
   hr_list <- hazard.msm(msm_obj)
 
-  params <- c()
+  params <- c(m1_convergence = msm_obj$opt$convergence, m1_foundse = as.numeric(isTRUE(msm_obj$foundse)))
   for (tr in TRANS) {
     params[paste0("a_", tr$name)] <- V_ref[tr$i, tr$j]
 
@@ -171,8 +241,8 @@ extract_params <- function(msm_obj, ref_cov, TRANS, COV_NAMES) {
         hr_mat <- as.matrix(hr_list[[cv]])
         if (trans_key %in% rownames(hr_mat)) {
           hr_val <- hr_mat[trans_key, "HR"]
-          hr_lo  <- hr_mat[trans_key, "L"]
-          hr_hi  <- hr_mat[trans_key, "U"]
+          hr_lo  <- if ("L" %in% colnames(hr_mat)) hr_mat[trans_key, "L"] else NA_real_
+          hr_hi  <- if ("U" %in% colnames(hr_mat)) hr_mat[trans_key, "U"] else NA_real_
         } else {
           hr_val <- hr_lo <- hr_hi <- NA_real_
         }
@@ -189,7 +259,7 @@ extract_params <- function(msm_obj, ref_cov, TRANS, COV_NAMES) {
 }
 
 # ── 3. Generate 10 stratified 5-fold partitions ───────────────────────────────
-cat("\nGenerating 10 stratified 5-fold partitions...\n")
+cat(sprintf("\nGenerating %d stratified %d-fold partitions...\n", N_REPEATS, N_FOLDS))
 pt_df <- dat[!duplicated(dat$patient_id), c("patient_id", "sex", "htn_baseline", "state")]
 names(pt_df)[names(pt_df) == "state"] <- "init_state"
 
@@ -210,9 +280,6 @@ for (r in seq_len(N_REPEATS)) {
 # Quick sanity check on the first partition
 cat("Repeat 1 fold × initial-stage distribution:\n")
 print(table(Fold = fold_assign[[1]], InitStage = pt_df$init_state))
-
-# Group dat by patient_id once
-full_dat_list <- split(dat[order(dat$patient_id, dat$age), ], dat$patient_id)
 
 # ── 4. Worker: fit M1 + M0 for one (repeat, fold) pair ────────────────────────
 fit_one <- function(task) {
@@ -243,6 +310,8 @@ fit_one <- function(task) {
     llpern_m0       = NA_real_,
     params          = NULL,
     exp_val         = NULL,
+    pairs_m1        = NULL,
+    pairs_m0        = NULL,
     m1_ok           = FALSE,
     m0_ok           = FALSE,
     msg             = ""
@@ -290,12 +359,20 @@ fit_one <- function(task) {
   if (!is.null(msm_m1)) {
     result$m1_ok           <- TRUE
     result$llpern_m1_train <- compute_llpern(msm_m1, train_dat_list)
-    result$llpern_m1       <- compute_llpern(msm_m1, val_dat_list)
+    pairs_m1               <- compute_pair_ll(msm_m1, val_dat_list)
+    pairs_m1$repeat_idx    <- r
+    pairs_m1$fold          <- k
+    result$pairs_m1        <- pairs_m1
+    result$llpern_m1       <- if (nrow(pairs_m1) > 0L) mean(pairs_m1$log_p) else NA_real_
     result$exp_val         <- compute_prev(msm_m1, val_dat_list, age_times)$exp
-    result$params          <- tryCatch(
-      extract_params(msm_m1, ref_cov, TRANS, COV_NAMES),
-      error = function(e) NULL
-    )
+    result$m1_convergence  <- msm_m1$opt$convergence
+    result$m1_foundse      <- isTRUE(msm_m1$foundse)
+    p_or_err <- tryCatch(extract_params(msm_m1, ref_cov, TRANS, COV_NAMES),
+                         error = function(e) conditionMessage(e))
+    if (is.character(p_or_err)) {
+      result$msg <- paste0(result$msg, if (nchar(result$msg) > 0L) " || " else "",
+                           "M1 parameter extraction failed: ", p_or_err)
+    } else result$params <- p_or_err
   }
 
   m0_attempt <- fit_msm(use_cov = FALSE)
@@ -304,8 +381,13 @@ fit_one <- function(task) {
     result$msg <- paste0(result$msg, if (nchar(result$msg) > 0L) " || " else "", "M0: ", m0_attempt$msg)
 
   if (!is.null(msm_m0)) {
-    result$m0_ok     <- TRUE
-    result$llpern_m0 <- compute_llpern(msm_m0, val_dat_list)
+    result$m0_ok        <- TRUE
+    result$m0_convergence <- msm_m0$opt$convergence
+    pairs_m0            <- compute_pair_ll(msm_m0, val_dat_list)
+    pairs_m0$repeat_idx <- r
+    pairs_m0$fold       <- k
+    result$pairs_m0     <- pairs_m0
+    result$llpern_m0    <- if (nrow(pairs_m0) > 0L) mean(pairs_m0$log_p) else NA_real_
   }
 
   result
@@ -332,11 +414,25 @@ t_end <- Sys.time()
 cat(sprintf("Parallel fitting done in %.1f s (wall clock).\n",
             as.numeric(difftime(t_end, t_start, units = "secs"))))
 
+# A worker that crashed (e.g. killed for memory) returns an error object or NULL instead of a result list
+bad <- !vapply(results, function(x) is.list(x) && !is.null(x$repeat_idx), logical(1))
+if (any(bad)) stop("Worker failure in task(s) ", paste(which(bad), collapse = ", "), ": ",
+                   paste(vapply(results[bad], function(x) paste(as.character(x), collapse = " "), ""), collapse = " | "))
+
 # Brief summary of any failures
 n_m1_ok <- sum(sapply(results, function(x) isTRUE(x$m1_ok)))
 n_m0_ok <- sum(sapply(results, function(x) isTRUE(x$m0_ok)))
-cat(sprintf("M1 converged: %d / %d   |   M0 converged: %d / %d\n",
+cat(sprintf("M1 returned fits: %d / %d   |   M0 returned fits: %d / %d\n",
             n_m1_ok, N_TASKS, n_m0_ok, N_TASKS))
+# A returned fit is not necessarily converged: report the optimizer return code (0 = converged)
+# and whether the Hessian is positive definite (standard errors available)
+m1_conv <- vapply(results, function(x) if (is.null(x$m1_convergence)) NA_real_ else x$m1_convergence, 0)
+m0_conv <- vapply(results, function(x) if (is.null(x$m0_convergence)) NA_real_ else x$m0_convergence, 0)
+m1_pd   <- vapply(results, function(x) isTRUE(x$m1_foundse), TRUE)
+cat(sprintf("Optimizer return code 0: M1 %d / %d, M0 %d / %d | M1 positive-definite Hessian: %d / %d\n",
+            sum(m1_conv == 0, na.rm = TRUE), N_TASKS, sum(m0_conv == 0, na.rm = TRUE), N_TASKS, sum(m1_pd), N_TASKS))
+if (any(!m1_pd)) cat("  M1 splits without a positive-definite Hessian (point estimates kept, no standard errors):",
+                     paste(vapply(results[!m1_pd], function(x) sprintf("(%d,%d)", x$repeat_idx, x$fold), ""), collapse = " "), "\n")
 for (res in results) {
   if (nchar(res$msg) > 0L)
     cat(sprintf("  (repeat=%d, fold=%d) %s\n", res$repeat_idx, res$fold, res$msg))
@@ -359,40 +455,87 @@ rownames(cv_metrics_df) <- NULL
 cat("\nPer-task metrics (first 10 rows):\n")
 print(head(cv_metrics_df, 10))
 
-# ── Wilcoxon signed-rank test: paired M1 vs M0 held-out LL/n ──────────────────
+# ── Split-level comparison (descriptive; the splits are not independent) ─────
 m1_vals <- cv_metrics_df$llpern_m1
 m0_vals <- cv_metrics_df$llpern_m0
 paired_ok <- is.finite(m1_vals) & is.finite(m0_vals)
-m1_paired <- m1_vals[paired_ok]
-m0_paired <- m0_vals[paired_ok]
-n_paired  <- length(m1_paired)
-n_m1_gt   <- sum(m1_paired > m0_paired)
+cat(sprintf("\nM1 > M0 in %d / %d splits\n", sum(m1_vals[paired_ok] > m0_vals[paired_ok]), sum(paired_ok)))
 
-w_one <- wilcox.test(m1_paired, m0_paired, paired = TRUE,
-                     alternative = "greater",   exact = FALSE)
-w_two <- wilcox.test(m1_paired, m0_paired, paired = TRUE,
-                     alternative = "two.sided", exact = FALSE)
+# ── Stratified prediction scores: same-state / progression /
+#    death, by starting state, by prediction-horizon quartile -- all computed
+#    from the per-pair records collected during CV, no refitting needed ──────
+all_pairs_m1 <- do.call(rbind, lapply(results, function(x) x$pairs_m1))
+all_pairs_m0 <- do.call(rbind, lapply(results, function(x) x$pairs_m0))
 
-cat("\n=== Wilcoxon signed-rank test (paired): M1 vs M0 held-out LL/n ===\n")
-cat(sprintf("  Paired observations:   %d / %d\n", n_paired, length(m1_vals)))
-cat(sprintf("  M1 > M0:               %d / %d splits\n", n_m1_gt, n_paired))
-cat(sprintf("  One-sided (H1: M1>M0): V = %g, p = %.3g\n",
-            w_one$statistic, w_one$p.value))
-cat(sprintf("  Two-sided:             V = %g, p = %.3g\n",
-            w_two$statistic, w_two$p.value))
+outcome_type <- function(s0, s1) ifelse(s1 == 6L, "death", ifelse(s1 == s0, "same-state", "progression"))
+all_pairs_m1$outcome <- outcome_type(all_pairs_m1$start_state, all_pairs_m1$end_state)
+all_pairs_m0$outcome <- outcome_type(all_pairs_m0$start_state, all_pairs_m0$end_state)
 
-signedrank_df <- data.frame(
-  n_splits       = n_paired,
-  n_m1_greater   = n_m1_gt,
-  V              = unname(w_one$statistic),
-  p_one_sided    = w_one$p.value,
-  p_two_sided    = w_two$p.value
+# Prediction-horizon quartiles of dt, shared cutpoints for M1 and M0 (dt itself
+# does not depend on which model is being scored).
+dt_breaks <- unique(quantile(all_pairs_m1$dt, probs = seq(0, 1, 0.25), na.rm = TRUE))
+all_pairs_m1$horizon_q <- cut(all_pairs_m1$dt, breaks = dt_breaks, include.lowest = TRUE)
+all_pairs_m0$horizon_q <- cut(all_pairs_m0$dt, breaks = dt_breaks, include.lowest = TRUE)
+
+summarize_by <- function(df_m1, df_m0, by_col) {
+  agg <- function(df) {
+    s <- split(df$log_p, df[[by_col]])
+    data.frame(group = names(s), n = sapply(s, length), ll_per_obs = sapply(s, mean),
+               stringsAsFactors = FALSE)
+  }
+  merge(agg(df_m1), agg(df_m0), by = "group", suffixes = c("_m1", "_m0"))
+}
+
+strat_outcome <- summarize_by(all_pairs_m1, all_pairs_m0, "outcome")
+strat_start   <- summarize_by(all_pairs_m1, all_pairs_m0, "start_state")
+strat_horizon <- summarize_by(all_pairs_m1, all_pairs_m0, "horizon_q")
+strat_outcome$ll_diff <- strat_outcome$ll_per_obs_m1 - strat_outcome$ll_per_obs_m0
+strat_start$ll_diff   <- strat_start$ll_per_obs_m1   - strat_start$ll_per_obs_m0
+strat_horizon$ll_diff <- strat_horizon$ll_per_obs_m1 - strat_horizon$ll_per_obs_m0
+
+cat("\n=== Stratified held-out LL/observation: by outcome type ===\n")
+print(strat_outcome)
+cat("\n=== Stratified held-out LL/observation: by starting state ===\n")
+print(strat_start)
+cat("\n=== Stratified held-out LL/observation: by prediction-horizon quartile ===\n")
+print(strat_horizon)
+
+write.csv(strat_outcome, file.path(out_dir, "M1dx_cv_stratified_outcome.csv"), row.names = FALSE)
+write.csv(strat_start,   file.path(out_dir, "M1dx_cv_stratified_startstate.csv"), row.names = FALSE)
+write.csv(strat_horizon, file.path(out_dir, "M1dx_cv_stratified_horizon.csv"), row.names = FALSE)
+cat("Saved: M1dx_cv_stratified_{outcome,startstate,horizon}.csv\n")
+
+# ── Patient-level comparison: collapse each patient's held-out pairs (across
+#    the repeats) to one difference, because the 50 splits are not independent ─
+pt_ll_m1 <- aggregate(log_p ~ patient_id, all_pairs_m1, mean)
+pt_ll_m0 <- aggregate(log_p ~ patient_id, all_pairs_m0, mean)
+names(pt_ll_m1)[2] <- "ll_m1"; names(pt_ll_m0)[2] <- "ll_m0"
+pt_ll <- merge(pt_ll_m1, pt_ll_m0, by = "patient_id")
+pt_ll$diff <- pt_ll$ll_m1 - pt_ll$ll_m0
+n_pt <- nrow(pt_ll)
+
+set.seed(BASE_SEED)
+B <- 2000L
+boot_means <- replicate(B, mean(pt_ll$diff[sample.int(n_pt, n_pt, replace = TRUE)]))
+boot_ci <- quantile(boot_means, c(0.025, 0.975))
+
+cat(sprintf("\n=== Patient-level comparison (n = %d patients) ===\n", n_pt))
+cat(sprintf("  Mean per-patient (M1-M0) LL/observation advantage: %.5f\n", mean(pt_ll$diff)))
+cat(sprintf("  Patients with M1 > M0 on average: %d / %d (%.1f%%)\n",
+            sum(pt_ll$diff > 0), n_pt, 100 * mean(pt_ll$diff > 0)))
+cat(sprintf("  Patient-level bootstrap (%d resamples) 95%% CI for mean advantage: [%.5f, %.5f]\n",
+            B, boot_ci[1], boot_ci[2]))
+
+write.csv(pt_ll, file.path(out_dir, "M1dx_cv_patient_level.csv"), row.names = FALSE)
+patient_level_summary <- data.frame(
+  n_patients        = n_pt,
+  mean_diff         = mean(pt_ll$diff),
+  pct_m1_better     = 100 * mean(pt_ll$diff > 0),
+  boot_ci_lo        = unname(boot_ci[1]),
+  boot_ci_hi        = unname(boot_ci[2])
 )
-write.csv(signedrank_df,
-          file.path(out_dir, "M1_cv_signedrank.csv"),
-          row.names = FALSE)
-cat(sprintf("Saved: %s\n",
-            file.path(out_dir, "M1_cv_signedrank.csv")))
+write.csv(patient_level_summary, file.path(out_dir, "M1dx_cv_patient_level_summary.csv"), row.names = FALSE)
+cat("Saved: M1dx_cv_patient_level.csv, M1dx_cv_patient_level_summary.csv\n")
 
 cv_params_list <- lapply(results, function(x) {
   if (is.null(x$params)) return(NULL)
@@ -414,19 +557,10 @@ exp_val_list <- lapply(results, function(x) x$exp_val)
 exp_val_list <- Filter(Negate(is.null), exp_val_list)
 
 # ── 7. Load final model (fit on full dataset by ckd_msm_M1.R) ─────────────────
-rds_path <- Sys.getenv("MSM_FINAL_RDS", unset = file.path(out_dir, "M1_msm_hom.rds"))
-if (!file.exists(rds_path)) stop("M1_msm_hom.rds not found in results/. Run ckd_msm_M1.R first.")
 cat(sprintf("\nLoading final model from %s\n", rds_path))
 msm_final <- readRDS(rds_path)
 
-final_params  <- extract_params(msm_final, ref_cov, TRANS, COV_NAMES)
-final_hr_list <- hazard.msm(msm_final)
-full_llpern   <- compute_llpern(msm_final, full_dat_list)
-
-cat("Computing full-data observed and expected prevalences...\n")
-prev_full      <- compute_prev(msm_final, full_dat_list, age_times)
-obs_full       <- prev_full$obs
-exp_full_final <- prev_full$exp
+final_params <- extract_params(msm_final, ref_cov, TRANS, COV_NAMES)
 
 # ── 8. Save CSV outputs ───────────────────────────────────────────────────────
 metric_num_cols <- setdiff(names(cv_metrics_df), c("repeat_idx", "fold"))
@@ -439,9 +573,9 @@ metrics_out$fold       <- as.character(metrics_out$fold)
 mean_row <- as.data.frame(c(list(repeat_idx = "mean", fold = ""), as.list(mean_m)), stringsAsFactors = FALSE)
 sd_row   <- as.data.frame(c(list(repeat_idx = "sd",   fold = ""), as.list(sd_m)),   stringsAsFactors = FALSE)
 metrics_out <- rbind(metrics_out, mean_row, sd_row)
-write.csv(metrics_out, file.path(out_dir, "M1_cv_metrics.csv"), row.names = FALSE)
+write.csv(metrics_out, file.path(out_dir, "M1dx_cv_metrics.csv"), row.names = FALSE)
 cat(sprintf("Saved: %s  (%d rows + mean/sd)\n",
-            file.path(out_dir, "M1_cv_metrics.csv"), nrow(cv_metrics_df)))
+            file.path(out_dir, "M1dx_cv_metrics.csv"), nrow(cv_metrics_df)))
 
 if (!is.null(cv_params_df)) {
   param_num_cols <- setdiff(names(cv_params_df), c("repeat_idx", "fold"))
@@ -467,204 +601,23 @@ if (!is.null(cv_params_df)) {
   full_pr <- full_pr[, names(params_out), drop = FALSE]
   params_out <- rbind(params_out, mean_pr, sd_pr, full_pr)
 
-  write.csv(params_out, file.path(out_dir, "M1_cv_params.csv"), row.names = FALSE)
+  write.csv(params_out, file.path(out_dir, "M1dx_cv_params.csv"), row.names = FALSE)
   cat(sprintf("Saved: %s  (%d rows + mean/sd + full)\n",
-              file.path(out_dir, "M1_cv_params.csv"), nrow(cv_params_df)))
+              file.path(out_dir, "M1dx_cv_params.csv"), nrow(cv_params_df)))
 }
 
-# ── 9. Plots ──────────────────────────────────────────────────────────────────
-state_colors <- c("#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b")
-state_names  <- c("Stage 1","Stage 2","Stage 3","Stage 4","Stage 5","Death")
-
-# ── Plot 1: Box plot — M0 vs M1 test LL/n across 50 splits ────────────────────
-{
-  ll_plot_path <- file.path(out_dir, "M1_cv_ll.pdf")
-  pdf(ll_plot_path, width = 5.1, height = 5.2, pointsize = 9)
-  par(mar = c(4.8, 4.5, 1.2, 1.2), mgp = c(2.5, 0.7, 0))
-
-  m0_vals <- cv_metrics_df$llpern_m0
-  m1_vals <- cv_metrics_df$llpern_m1
-  m0_finite <- m0_vals[is.finite(m0_vals)]
-  m1_finite <- m1_vals[is.finite(m1_vals)]
-
-  m0_mean <- mean(m0_finite)
-  m1_mean <- mean(m1_finite)
-  m0_sd   <- sd(m0_finite)
-  m1_sd   <- sd(m1_finite)
-
-  y_all  <- c(m0_finite, m1_finite, full_llpern)
-  y_pad  <- diff(range(y_all)) * 0.15
-  y_lim  <- c(min(y_all) - y_pad, max(y_all) + y_pad)
-
-  box_col <- c("#d62728", "#2ca02c")  # M0 red, M1 green
-
-  n_splits <- length(m1_finite)
-  x_labels <- c(
-    sprintf("M0 (null)\n%.4f ± %.4f",        m0_mean, m0_sd),
-    sprintf("M1 (sex + HTN)\n%.4f ± %.4f",   m1_mean, m1_sd)
-  )
-
-  bp <- boxplot(list(M0 = m0_finite, M1 = m1_finite),
-                outline = FALSE, ylim = y_lim,
-                col = adjustcolor(box_col, alpha.f = 0.18),
-                border = box_col, boxwex = 0.55, whisklty = 1, staplewex = 0.4,
-                ylab = "Test log-likelihood per transition (LL/n)",
-                xaxt = "n")
-  axis(1, at = c(1, 2), labels = x_labels, padj = 0.6, cex.axis = 0.9, tick = FALSE)
-
-  set.seed(BASE_SEED)
-  points(jitter(rep(1, length(m0_finite)), amount = 0.12), m0_finite,
-         pch = 21, bg = adjustcolor(box_col[1], alpha.f = 0.55),
-         col = box_col[1], cex = 0.85)
-  points(jitter(rep(2, length(m1_finite)), amount = 0.12), m1_finite,
-         pch = 21, bg = adjustcolor(box_col[2], alpha.f = 0.55),
-         col = box_col[2], cex = 0.85)
-
-  points(c(1, 2), c(m0_mean, m1_mean), pch = 23, bg = "white",
-         col = box_col, cex = 1.6, lwd = 1.8)
-
-  abline(h = full_llpern, lty = 2, col = "grey35", lwd = 1.2)
-  text(1.5, full_llpern,
-       sprintf("Full-data M1\n%.4f", full_llpern),
-       pos = 3, offset = 0.3, cex = 0.8, col = "grey25")
-
-  legend("bottomright",
-         legend = c("M0 (per split)", "M1 (per split)", "M0 (mean)", "M1 (mean)"),
-         pch    = c(21, 21, 23, 23),
-         pt.bg  = c(adjustcolor(box_col[1], 0.55),
-                    adjustcolor(box_col[2], 0.55),
-                    "white", "white"),
-         col    = c(box_col[1], box_col[2], box_col[1], box_col[2]),
-         pt.cex = c(0.85, 0.85, 1.4, 1.4),
-         pt.lwd = c(1, 1, 1.8, 1.8),
-         bty = "n", cex = 0.80)
-
-  dev.off()
-  cat(sprintf("Plot saved to: %s\n", ll_plot_path))
-
-  cat(sprintf("  M0 test LL/n: mean = %.5f, sd = %.5f (n = %d)\n",
-              m0_mean, m0_sd, length(m0_finite)))
-  cat(sprintf("  M1 test LL/n: mean = %.5f, sd = %.5f (n = %d)\n",
-              m1_mean, m1_sd, length(m1_finite)))
-}
-
-# ── Plot 2: Forest plots — HR on log-scaled axis (over 50 fits) ───────────────
-if (!is.null(cv_params_df)) {
-  trans_order <- sapply(TRANS, `[[`, "name")
-
-  for (cv_covar in COV_NAMES) {
-    hr_fname     <- if (cv_covar == "sex") "M1_hr_sex.pdf" else "M1_hr_htn.pdf"
-    hr_plot_path <- file.path(out_dir, hr_fname)
-    hr_title     <- if (cv_covar == "sex") "(a) Sex (male vs. female)"
-                    else                   "(b) Hypertension (HTN vs. no HTN)"
-    pdf(hr_plot_path, width = 3.5, height = 4.5, pointsize = 9)
-    par(mar = c(4.0, 6.5, 1.8, 1.2), mgp = c(2.5, 0.7, 0))
-
-    hr_pnames <- paste0("HR_", trans_order, "_", cv_covar)
-
-    full_hr <- unlist(final_params[hr_pnames])
-    full_lo <- full_hi <- numeric(length(TRANS))
-    for (idx in seq_along(TRANS)) {
-      tr     <- TRANS[[idx]]
-      msmkey <- sprintf("State %d - State %d", tr$i, tr$j)
-      if (msmkey %in% names(final_hr_list)) {
-        hr_mat <- as.matrix(final_hr_list[[msmkey]])
-        if (cv_covar %in% rownames(hr_mat)) {
-          full_lo[idx] <- hr_mat[cv_covar, "L"]
-          full_hi[idx] <- hr_mat[cv_covar, "U"]
-        }
-      }
-    }
-
-    cv_log_means <- sapply(hr_pnames, function(p) mean(log(cv_params_df[[p]]), na.rm = TRUE))
-    cv_log_sds   <- sapply(hr_pnames, function(p) sd  (log(cv_params_df[[p]]), na.rm = TRUE))
-    cv_geo_means <- exp(cv_log_means)
-    cv_geo_lo    <- exp(cv_log_means - cv_log_sds)
-    cv_geo_hi    <- exp(cv_log_means + cv_log_sds)
-
-    n_tr    <- length(TRANS)
-    row_lbl <- trans_order
-    x_lim   <- c(0.3, 35)
-
-    plot(NULL, xlim = x_lim, ylim = c(0.5, n_tr + 0.5),
-         log  = "x",
-         xlab = "Hazard ratio (log scale)", ylab = "",
-         main = hr_title, font.main = 1, cex.main = 1,
-         yaxt = "n")
-    axis(2, at = seq_len(n_tr), labels = rev(row_lbl), las = 1, cex.axis = 0.85)
-    abline(v = 1, lty = 2, col = "grey55", lwd = 1.2)
-
-    for (idx in seq_len(n_tr)) {
-      y_hi <- n_tr - idx + 1 + 0.13
-      y_lo <- n_tr - idx + 1 - 0.13
-
-      segments(full_lo[idx], y_hi, full_hi[idx], y_hi, col = "black", lwd = 1.5)
-      points(full_hr[idx], y_hi, pch = 19, col = "black", cex = 1.0)
-
-      segments(cv_geo_lo[idx], y_lo, cv_geo_hi[idx], y_lo, col = "#1f77b4", lwd = 1.5)
-      points(cv_geo_means[idx], y_lo, pch = 23, col = "#1f77b4", bg = "white", cex = 1.0)
-    }
-
-    legend("topright",
-           legend = c("Full model", "10×5-fold CV mean ± 1 SD"),
-           pch = c(19, 23), col = c("black", "#1f77b4"), pt.bg = c(NA, "white"),
-           lty = c(NA, 1), lwd = 1.5, bty = "n", cex = 0.75)
-    dev.off()
-    cat(sprintf("Plot saved to: %s\n", hr_plot_path))
-  }
-}
-
-# ── Plot 3: Observed vs Expected prevalence (OOS = average of 50 val-set fits)
+# ── Out-of-sample prevalence: mean and SD over the 50 held-out fits (reported in the text) ──
 {
   n_valid <- length(exp_val_list)
-
   if (n_valid > 0) {
-    prev_plot_path <- file.path(out_dir, "M1_prevalence.pdf")
-    pdf(prev_plot_path, width = 5.1, height = 5.0, pointsize = 9)
-
     fold_arr <- array(unlist(exp_val_list), dim = c(length(age_times), 6L, n_valid))
     cv_mean  <- apply(fold_arr, c(1, 2), mean, na.rm = TRUE)
     cv_sd    <- apply(fold_arr, c(1, 2), sd,   na.rm = TRUE)
-
-    col_full <- "#1f77b4"
-    col_oos  <- "#ff7f0e"
-    par(mfrow = c(2, 3), mar = c(4.0, 3.8, 2.5, 1.2), oma = c(0, 0, 0.5, 0), mgp = c(2.2, 0.6, 0))
-
-    for (s in 1:6) {
-      obs_v <- obs_full[, s]
-      exp_v <- exp_full_final[, s]
-      cv_v  <- cv_mean[, s]
-
-      cv_lo <- pmax(cv_v - cv_sd[, s], 0)
-      cv_hi <- cv_v + cv_sd[, s]
-
-      y_max <- max(c(obs_v, exp_v, cv_hi), na.rm = TRUE) * 1.15
-      if (!is.finite(y_max) || y_max == 0) y_max <- 1
-      if (s == 1) y_max <- y_max * 2.2
-
-      plot(NULL, xlim = range(age_times), ylim = c(0, y_max),
-           xlab = "Age (years)", ylab = "% patients", main = state_names[s],
-           font.main = 1, cex.main = 1)
-
-      polygon(c(age_times, rev(age_times)), c(cv_hi, rev(cv_lo)),
-              col = adjustcolor(col_oos, alpha.f = 0.20), border = NA)
-
-      lines(age_times, exp_v, lty = 1, col = col_full, lwd = 2.0)
-      lines(age_times, cv_v,  lty = 2, col = col_oos,  lwd = 1.5)
-      points(age_times, obs_v, pch = 16, col = "black", cex = 0.8)
-
-      if (s == 1) {
-        legend("topright",
-               legend = c("Observed", "Predicted (100%)", "Predicted (OOS, 10×5)", "± 1 SD band"),
-               lty  = c(NA, 1, 2, NA),
-               lwd  = c(NA, 2.0, 1.5, NA),
-               pch  = c(16, NA, NA, 15),
-               col  = c("black", col_full, col_oos, adjustcolor(col_oos, alpha.f = 0.4)),
-               bty  = "n", cex = 0.80, pt.cex = c(0.8, 1, 1, 1.5))
-      }
-    }
-    dev.off()
-    cat(sprintf("Plot saved to: %s\n", prev_plot_path))
+    write.csv(data.frame(age = age_times,
+                         setNames(as.data.frame(round(cv_mean, 4)), paste0("mean_State", 1:6)),
+                         setNames(as.data.frame(round(cv_sd, 4)),   paste0("sd_State", 1:6))),
+              file.path(out_dir, "M1dx_cv_oos_prevalence_summary.csv"), row.names = FALSE)
+    cat("Saved: M1dx_cv_oos_prevalence_summary.csv\n")
   }
 }
 

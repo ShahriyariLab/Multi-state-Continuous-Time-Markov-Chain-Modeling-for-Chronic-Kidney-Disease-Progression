@@ -6,20 +6,17 @@
 #         z_i is FIXED per patient (no time-varying covariates)
 #         => V does not depend on time t => strict homogeneous CTMC
 #
-# States:
-#   1 = CKD Stage 1 (eGFR >= 90)
-#   2 = CKD Stage 2 (eGFR 60-89)
-#   3 = CKD Stage 3 (eGFR 30-59)
-#   4 = CKD Stage 4 (eGFR 15-29)
-#   5 = CKD Stage 5 (eGFR < 15)
-#   6 = Death (absorbing)
+# States (the most recent recorded CKD stage diagnosis at each observation; see preprocess_dx.py):
+#   1-4 = CKD Stages 1-4, 5 = end-stage renal disease (Stage 5), 6 = Death (absorbing)
 #
 # Allowed transitions: 1->2, 2->3, 3->4, 4->5, 1->6, 2->6, 3->6, 4->6, 5->6
 # No backward transitions, no stage-skipping.
 #
 # Covariates (all time-invariant, fixed at first observation per patient):
 #   sex          : 1 = male, 0 = female
-#   htn_baseline : 1 = hypertension at CKD diagnosis, 0 = no
+#   htn_baseline : 1 = hypertension diagnosed on or before the patient's first
+#                  retained observation (the first record on or after the CKD
+#                  diagnosis date, an eGFR time or a stage-diagnosis date), 0 otherwise
 # ─────────────────────────────────────────────────────────────────────────────
 
 suppressPackageStartupMessages(library(msm))
@@ -32,11 +29,11 @@ script_dir <- tryCatch(
 data_dir <- file.path(dirname(script_dir), "data_processed")
 out_dir  <- file.path(dirname(script_dir), "results")
 dir.create(out_dir, showWarnings = FALSE)
-sink(file.path(out_dir, "M1.log"), split = TRUE)
+sink(file.path(out_dir, "M1dx.log"), split = TRUE)
 
 # ── 1. Load data ──────────────────────────────────────────────────────────────
 cat("Loading data...\n")
-dat <- read.csv(file.path(data_dir, "ckd_panel.csv"), stringsAsFactors = FALSE)
+dat <- read.csv(file.path(data_dir, "ckd_panel_dx_nothin.csv"), stringsAsFactors = FALSE)
 
 cat(sprintf("  Rows: %d | Patients: %d\n", nrow(dat), length(unique(dat$patient_id))))
 cat("  State counts:\n"); print(table(dat$state))
@@ -193,94 +190,7 @@ for (i in seq_len(nrow(covprofiles))) {
 }
 print(sojourn_table)
 
-# ── 7. Validation (Strict Formula 5 Alignment) ────────────────────────────────
-cat("\n\n========== VALIDATION ==========\n")
-
-cat("\n--- Pearson goodness-of-fit (M1) ---\n")
-tryCatch(print(pearson.msm(msm_hom, timegroups = 4)),
-         error = function(e) cat("Pearson test failed:", conditionMessage(e), "\n"))
-
-age_times <- seq(40, 85, by = 5)
-cat("\n--- Observed vs Expected state prevalences (Formula 5 method) ---\n")
-
-compute_prev_formula5 <- function(msm_obj, dat, age_times, window = 2.5) {
-  n_s     <- 6L
-  obs_mat <- matrix(0, nrow = length(age_times), ncol = n_s)
-  exp_mat <- matrix(0, nrow = length(age_times), ncol = n_s)
-  
-  dat      <- dat[order(dat$patient_id, dat$age), ]
-  dat_list <- split(dat, dat$patient_id)
-
-  for (k in seq_along(age_times)) {
-    t_target <- age_times[k]
-    
-    for (subj in dat_list) {
-      # 1. 寻找预测起点 t0 (必须在目标时间窗口之前)
-      past_records <- subj[subj$age < (t_target - window), , drop = FALSE]
-      if (nrow(past_records) == 0L) next 
-      
-      ref <- past_records[nrow(past_records), ]
-      t0  <- ref$age
-      sk  <- ref$state
-      
-      # 2. 确定 t_target 时的观测状态
-      obs_state <- NA
-      
-      # 情形 A：在 t_target 之前已经确认死亡 (严格不穿越未来)
-      if (any(subj$state == n_s & subj$age <= t_target)) {
-        obs_state <- n_s
-      } else {
-        # 情形 B：检查是否已经失访 (最后一次出现都在窗口前)
-        if (max(subj$age) < (t_target - window)) {
-          next  # 剔除失联者，对齐分母
-        }
-        
-        # 情形 C：寻找窗口内的观测 (严防未来死亡记录污染)
-        near <- subj[abs(subj$age - t_target) <= window & subj$state != n_s, , drop = FALSE]
-        if (nrow(near) > 0) {
-          obs_state <- near$state[which.min(abs(near$age - t_target))]
-        } else {
-          # 情形 D：窗口内没来，结转最后一次已知状态
-          obs_state <- sk
-        }
-      }
-      
-      # 3. 累加人数
-      obs_mat[k, obs_state] <- obs_mat[k, obs_state] + 1L
-      
-      if (sk == n_s) {
-        exp_mat[k, n_s] <- exp_mat[k, n_s] + 1L
-      } else {
-        dt <- max(t_target - t0, 0) 
-        P <- tryCatch(
-          pmatrix.msm(msm_obj, t = dt,
-                      covariates = list(sex          = ref$sex,
-                                        htn_baseline = ref$htn_baseline)),
-          error = function(e) NULL
-        )
-        if (!is.null(P)) {
-          exp_mat[k, ] <- exp_mat[k, ] + P[sk, ]
-        }
-      }
-    }
-    
-    # 4. 转为百分比
-    ot <- sum(obs_mat[k, ])
-    et <- sum(exp_mat[k, ])
-    if (ot > 0) obs_mat[k, ] <- 100 * obs_mat[k, ] / ot
-    if (et > 0) exp_mat[k, ] <- 100 * exp_mat[k, ] / et
-  }
-  
-  rownames(obs_mat) <- rownames(exp_mat) <- as.character(age_times)
-  colnames(obs_mat) <- colnames(exp_mat) <- paste0("State ", 1:n_s)
-  list(`Observed percentages` = obs_mat, `Expected percentages` = exp_mat)
-}
-
-prev_hom <- compute_prev_formula5(msm_hom, dat, age_times)
-cat("Observed percentages:\n");  print(round(prev_hom$`Observed percentages`,  2))
-cat("Expected percentages:\n");  print(round(prev_hom$`Expected percentages`,  2))
-
-# ── 8. Plots ──────────────────────────────────────────────────────────────────
+# ── 7. Plots ──────────────────────────────────────────────────────────────────
 profile_cols   <- c("#1f77b4","#1f77b4","#ff7f0e","#ff7f0e")
 profile_ltys   <- c(1, 2, 1, 2)
 profile_labels <- c("Female, no HTN", "Male, no HTN", "Female, HTN", "Male, HTN")
@@ -296,7 +206,7 @@ for (i in seq_len(nrow(covprofiles))) {
 }
 
 # Plot 1: Mean survival time from each starting state
-pdf(file.path(out_dir, "M1_survival_time.pdf"), width = 3.1, height = 3.5, pointsize = 9)
+pdf(file.path(out_dir, "M1dx_survival_time.pdf"), width = 3.1, height = 3.5, pointsize = 9)
 par(mar = c(4.0, 4.0, 1.8, 1.2), mgp = c(2.2, 0.6, 0))
 plot(NULL, xlim = c(1, 5), ylim = c(0, max(surv_mat) * 1.1),
      xlab = "Starting CKD stage", ylab = "Expected years until death",
@@ -312,10 +222,10 @@ legend("bottomleft", legend = profile_labels,
 dev.off()
 
 # Plot 2: P(alive | start Stage 1)
-t_seq <- seq(0, 30, by = 0.5)
-pdf(file.path(out_dir, "M1_survival_curve.pdf"), width = 3.1, height = 3.5, pointsize = 9)
+t_seq <- seq(0, 50, by = 0.5)  # 50-yr horizon: the median from Stage 1 lies beyond 30 yr
+pdf(file.path(out_dir, "M1dx_survival_curve.pdf"), width = 3.1, height = 3.5, pointsize = 9)
 par(mar = c(4.0, 4.0, 1.8, 1.2), mgp = c(2.2, 0.6, 0))
-plot(NULL, xlim = c(0, 30), ylim = c(0, 1),
+plot(NULL, xlim = c(0, 50), ylim = c(0, 1),
      xlab = "Years since CKD Stage 1 diagnosis",
      ylab = "Probability of being alive",
      main = "(b) Survival probability from Stage 1", font.main = 1, cex.main = 1)
@@ -332,17 +242,13 @@ legend("bottomleft", legend = profile_labels,
        col = profile_cols, lty = profile_ltys, lwd = 1.5, bty = "n", cex = 1)
 dev.off()
 
-cat(sprintf("Plots saved to: %s\n", file.path(out_dir, "M1_survival_*.pdf")))
+cat(sprintf("Plots saved to: %s\n", file.path(out_dir, "M1dx_survival_*.pdf")))
 
-# ── 9. Save results ───────────────────────────────────────────────────────────
-write.csv(round(V_ref$estimates, 6), file.path(out_dir, "M1_V_reference.csv"))
-write.csv(round(qmatrix.msm(msm_hom)$estimates, 6), file.path(out_dir, "M1_V_mean.csv"))
-write.csv(base_rows,     file.path(out_dir, "M1_params_baseline.csv"),  row.names = FALSE)
-write.csv(cov_rows,      file.path(out_dir, "M1_params_covariates.csv"), row.names = FALSE)
-write.csv(sojourn_table, file.path(out_dir, "M1_sojourn_4profiles.csv"), row.names = FALSE)
-write.csv(round(prev_hom$`Observed percentages`, 2), file.path(out_dir, "M1_prevalence_observed.csv"))
-write.csv(round(prev_hom$`Expected percentages`, 2), file.path(out_dir, "M1_prevalence_expected.csv"))
-saveRDS(msm_hom, file.path(out_dir, "M1_msm_hom.rds"))
+# ── 8. Save results ───────────────────────────────────────────────────────────
+write.csv(base_rows,     file.path(out_dir, "M1dx_params_baseline.csv"),  row.names = FALSE)
+write.csv(cov_rows,      file.path(out_dir, "M1dx_params_covariates.csv"), row.names = FALSE)
+write.csv(sojourn_table, file.path(out_dir, "M1dx_sojourn_4profiles.csv"), row.names = FALSE)
+saveRDS(msm_hom, file.path(out_dir, "M1dx_msm_hom.rds"))
 
 cat(sprintf("\nAll results saved to: %s\n", normalizePath(out_dir)))
 sink()

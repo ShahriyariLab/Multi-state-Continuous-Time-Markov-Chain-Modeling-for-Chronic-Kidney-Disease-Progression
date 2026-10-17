@@ -1,0 +1,41 @@
+== Panel ==
+rows 2571952 | patients 22360 | pairs 2549592 | deaths 3882
+records/patient median 86 (IQR 32-149) | follow-up yr median 12.17 (IQR 6.12-18.77) | total person-years 299119
+First observed state:
+
+    1     2     3 
+20821  1504    35 
+Age at entry: median 51.0 (IQR 41.5-60.7)
+-2logL M1 = 458981.39 ; full-data LL per pair = -0.09001
+
+== CV (server metrics) ==
+M1 held-out LL/n mean -0.09003 sd 0.00107 | M0 mean -0.09005 sd 0.00107 | M1>M0 in 48/50 | mean diff 2.05e-05 | train mean -0.09001
+
+== Survival (M1) ==
+sex=0 htn=0: expected years to death from stage 1-5 = 37.2 / 35.0 / 30.0 / 23.9 / 16.8 | median survival from Stage 1 = 34.0 yr
+sex=1 htn=0: expected years to death from stage 1-5 = 33.8 / 31.8 / 27.8 / 22.9 / 17.4 | median survival from Stage 1 = 30.2 yr
+sex=0 htn=1: expected years to death from stage 1-5 = 37.6 / 34.8 / 29.1 / 22.7 / 16.1 | median survival from Stage 1 = 34.4 yr
+sex=1 htn=1: expected years to death from stage 1-5 = 34.5 / 31.9 / 26.9 / 21.8 / 16.7 | median survival from Stage 1 = 31.1 yr
+
+== Aggregate O/E (M1, all pairs) ==
+stay O 2502726 E 2503211 | progression O 42984 E 42501 | death O 3882 E 3880
+
+== Visit spacing by diagnosed stage at interval start (pairs not ending in death) ==
+Stage 1: intervals 328582 | median 28 | mean 85 | IQR 7-119 | implied rate 13.0/yr
+Stage 2: intervals 713900 | median 28 | mean 55 | IQR 7-63 | implied rate 13.0/yr
+Stage 3: intervals 883013 | median 21 | mean 32 | IQR 7-35 | implied rate 17.4/yr
+Stage 4: intervals 503127 | median 20 | mean 20 | IQR 7-31 | implied rate 18.3/yr
+Stage 5: intervals 117088 | median 31 | mean 27 | IQR 14-32 | implied rate 11.8/yr
+All: intervals 2545710 | median 21 | mean 43 | IQR 7-35 | implied rate 17.4/yr
+
+== Prevalence denominators (rule of ckd_msm_M1.R, w = 2.5) ==
+age 40: K 3126 | death 2.4% | window 97.6% | LOCF 0 | no anchor 18743 | LTFU 491 | sum 22360
+age 45: K 5067 | death 3.8% | window 96.2% | LOCF 0 | no anchor 16266 | LTFU 1027 | sum 22360
+age 50: K 7034 | death 5.3% | window 94.7% | LOCF 0 | no anchor 13233 | LTFU 2093 | sum 22360
+age 55: K 8570 | death 8.5% | window 91.5% | LOCF 1 | no anchor 10116 | LTFU 3674 | sum 22360
+age 60: K 9136 | death 13.3% | window 86.7% | LOCF 0 | no anchor 7216 | LTFU 6008 | sum 22360
+age 65: K 9027 | death 19.7% | window 80.3% | LOCF 1 | no anchor 4787 | LTFU 8546 | sum 22360
+age 70: K 8326 | death 28.4% | window 71.6% | LOCF 0 | no anchor 2962 | LTFU 11072 | sum 22360
+age 75: K 7309 | death 39.1% | window 60.9% | LOCF 0 | no anchor 1744 | LTFU 13307 | sum 22360
+age 80: K 6317 | death 51.5% | window 48.5% | LOCF 0 | no anchor 957 | LTFU 15086 | sum 22360
+age 85: K 5403 | death 65.8% | window 34.2% | LOCF 1 | no anchor 526 | LTFU 16431 | sum 22360

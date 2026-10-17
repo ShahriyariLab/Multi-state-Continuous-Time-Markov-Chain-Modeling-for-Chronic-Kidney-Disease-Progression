@@ -1,0 +1,3 @@
+"model","minus2loglik","n_par","AIC","LR_vs_M1","df_vs_M1","p_vs_M1"
+"M1 homogeneous (msm)",458981.389839499,27,459035.389839499,NA,NA,NA
+"Full-transition Gompertz (nhm)",458036.103936153,36,458108.103936153,945.285903346143,9,1.07700368366588e-197

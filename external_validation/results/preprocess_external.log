@@ -1,0 +1,36 @@
+
+========================================================================
+MASTERPLAN
+========================================================================
+  raw: 3828 rows, 505 patients
+  same-timestamp dedup: 3828 -> 3828 rows
+  raw backward pairs: 278 (8.4% of pairs); single-stage: 265 (95.3% of backward pairs)
+  oscillation episodes: 59; single worse points smoothed: 66; single better points smoothed: 45
+  final labels differ from pure cummax: 215 rows, 65 patients
+  final labels differ from raw: 452 rows (11.8%), 197 patients
+  min-2-obs rule drops 3 patients -> 502 kept
+  panel: 3825 rows, 502 patients, 3323 pairs
+  state counts: {1: 89, 2: 636, 3: 2553, 4: 547}
+  baseline state: {1: 15, 2: 117, 3: 370}
+  dt (yr): median 0.268, IQR 0.230-0.342
+  measurement window (yr): median 2.05, max 2.25
+  dx: {'Vasc': 135, 'Unknown': 110, 'GN': 92, 'Congenital': 63, 'IN': 54, 'DN': 48}
+  wrote masterplan_panel_ext.csv
+
+========================================================================
+NEPHROTEST
+========================================================================
+  raw: 1005 rows, 398 patients
+  same-timestamp dedup: 1005 -> 1005 rows
+  raw backward pairs: 47 (7.7% of pairs); single-stage: 46 (97.9% of backward pairs)
+  oscillation episodes: 0; single worse points smoothed: 15; single better points smoothed: 7
+  final labels differ from pure cummax: 30 rows, 15 patients
+  final labels differ from raw: 50 rows (5.0%), 47 patients
+  min-2-obs rule drops 0 patients -> 398 kept
+  panel: 1005 rows, 398 patients, 607 pairs
+  state counts: {1: 26, 2: 143, 3: 766, 4: 68, 5: 2}
+  baseline state: {1: 16, 2: 75, 3: 307}
+  dt (yr): median 1.068, IQR 0.994-1.625
+  measurement window (yr): median 2.00, max 2.25
+  dx: {'Unknown': 113, 'Vasc': 100, 'GN': 74, 'IN': 47, 'DN': 36, 'Congenital': 28}
+  wrote nephrotest_panel_ext.csv

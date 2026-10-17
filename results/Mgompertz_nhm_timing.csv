@@ -1,0 +1,3 @@
+"model","minutes","node","cpu","nhm_cores","patients","rows"
+"M1 (msm)",1.9251467982928,"cpu071","AMD EPYC 9654 96-Core Processor",NA,22360,2571952
+"Gompertz (nhm)",369.002327664693,"cpu071","AMD EPYC 9654 96-Core Processor",4,22360,2571952
