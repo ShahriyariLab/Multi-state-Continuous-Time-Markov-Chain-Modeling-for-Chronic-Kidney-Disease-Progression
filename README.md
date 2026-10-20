@@ -22,7 +22,7 @@ together with the data. The manuscript itself is not included.
 All paths are relative to this directory; run every command below from here.
 
 The raw Synthea export and the Synthea jar exceed GitHub's file-size limit and are archived with
-this release on Zenodo (DOI [10.5281/zenodo.XXXXXXX]); place them at the paths above to rerun the
+this release on Zenodo (DOI [10.5281/zenodo.23441480](https://doi.org/10.5281/zenodo.23441480)); place them at the paths above to rerun the
 preprocessing or the checks that need the raw export. Everything else is in this repository.
 
 ## Data
