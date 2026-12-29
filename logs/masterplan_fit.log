@@ -1,0 +1,89 @@
+R version 4.5.3 (2026-03-11) | msm 1.8.2
+Panel: 502 patients, 3825 measurements | events: ESKD 56, death 36, none 410
+Measurements dropped at or after the event time: 11, from 5 patients (4052 4095 6062 8017 8035) | censored end-of-follow-up rows: 407
+Fit data: 4313 rows, 502 patients
+
+   1    2    3    4    5    6   99 
+  89  636 2550  539   56   36  407 
+Last state before death or ESKD:
+        outcome
+previous  5  6
+       2  0  4
+       3 18 26
+       4 38  6
+
+State table (msm):
+    to
+from    1    2    3    4    5    6   99
+   1   74    4    3    0    0    0    8
+   2    0  515   45    4    0    4   67
+   3    0    0 2132  109   18   26  263
+   4    0    0    0  426   38    6   69
+
+Initial values:
+        [,1]    [,2]    [,3]    [,4]   [,5]   [,6]
+[1,] -0.1884  0.1660  0.0000  0.0000 0.0000 0.0224
+[2,]  0.0000 -0.2741  0.2517  0.0000 0.0000 0.0224
+[3,]  0.0000  0.0000 -0.1821  0.1470 0.0000 0.0351
+[4,]  0.0000  0.0000  0.0000 -0.2414 0.2085 0.0329
+[5,]  0.0000  0.0000  0.0000  0.0000 0.0000 0.0000
+[6,]  0.0000  0.0000  0.0000  0.0000 0.0000 0.0000
+
+fit time 182 s
+
+convergence code 0 | -2 log-likelihood 2226.934 | covmeans: sex 0.6906
+
+Rates for females (reference), per year:
+        State 1                        State 2                       
+State 1 -0.220782 (-0.567173,-0.08594)  0.212687 ( 0.079983, 0.56557)
+State 2 0                              -0.227391 (-0.335148,-0.15428)
+State 3 0                              0                             
+State 4 0                              0                             
+State 5 0                              0                             
+State 6 0                              0                             
+        State 3                        State 4                       
+State 1 0                              0                             
+State 2  0.219296 ( 0.146631, 0.32797) 0                             
+State 3 -0.269060 (-0.364721,-0.19849)  0.253692 ( 0.184559, 0.34872)
+State 4 0                              -0.100044 (-0.158538,-0.06313)
+State 5 0                              0                             
+State 6 0                              0                             
+        State 5                        State 6                       
+State 1 0                               0.008095 ( 0.002187, 0.02996)
+State 2 0                               0.008095 ( 0.002187, 0.02996)
+State 3 0                               0.015368 ( 0.006906, 0.03420)
+State 4  0.087268 ( 0.052544, 0.14494)  0.012776 ( 0.004860, 0.03359)
+State 5 0                              0                             
+State 6 0                              0                             
+
+Sex hazard ratios (male vs female):
+$sex
+                         HR         L          U
+State 1 - State 2 3.3944170 0.7553794 15.2533511
+State 1 - State 6 1.1786499 0.5242069  2.6501284
+State 2 - State 3 2.1876265 1.2620099  3.7921331
+State 2 - State 6 1.1786499 0.5242069  2.6501284
+State 3 - State 4 0.5683656 0.3873654  0.8339398
+State 3 - State 6 1.1786499 0.5242069  2.6501284
+State 4 - State 5 1.2337592 0.6754073  2.2536948
+State 4 - State 6 1.1786499 0.5242069  2.6501284
+
+
+Hessian: 12 x 12, eigenvalues 3.116 to 258.5, condition number 82.95
+     par     est     se
+1  qbase -0.7039 0.4306
+2  qbase -4.7030 0.6966
+3  qbase -0.9767 0.1462
+4  qbase -4.7030 0.6966
+5  qbase -1.7618 0.0906
+6  qbase -4.0619 0.2219
+7  qbase -2.2937 0.1398
+8  qbase -4.2466 0.4068
+9   qcov  1.2221 0.7667
+10  qcov  0.1644 0.4134
+11  qcov  0.7828 0.2807
+12  qcov  0.1644 0.4134
+13  qcov -0.5650 0.1956
+14  qcov  0.1644 0.4134
+15  qcov  0.2101 0.3074
+16  qcov  0.1644 0.4134

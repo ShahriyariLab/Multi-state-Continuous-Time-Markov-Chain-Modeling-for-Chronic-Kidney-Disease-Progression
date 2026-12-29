@@ -1,0 +1,35 @@
+Loading conditions...
+  CKD patients: 22,554
+  patients with a transplant record: 6,767
+Loading patients...
+  eGFR records on a stage-diagnosis day (dropped): 53,794
+Cohort-entry filter (on/after first CKD diagnosis)...
+Transplant censoring (drop everything on/after first transplant record)...
+  dropped 248,494 rows
+Assigning the diagnosed stage at each observation time...
+  rows before any stage diagnosis (dropped): 0
+  diagnosis-derived stage sequences are monotone; no correction applied
+Death rows (only deaths before any transplant)...
+State distribution:
+state
+1    310826
+2    700758
+3    873945
+4    499881
+5    117088
+6      3827
+drop_dx_obs                           1
+drop_dx_egfr                          1
+ckd_patients                      22554
+patients_with_transplant           6767
+egfr_rows_on_dx_day_dropped       53794
+rows_dropped_post_transplant     248494
+rows_without_stage_diagnosis          0
+backward_pairs_before_death           0
+deaths_total_ckd                   7529
+deaths_kept_pre_transplant         3882
+rows                            2506325
+patients                          22059
+pairs                           2484266
+backward_pairs                        0
+deaths                             3827

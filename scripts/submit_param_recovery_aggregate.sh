@@ -12,8 +12,8 @@
 # param_recovery_replicates.csv, param_recovery_transition_counts.csv and param_recovery.log.
 # Safe to rerun at any time; it reports how many replicates are missing.
 set -euo pipefail
-R2="${REVISE2_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
-cd "$R2"
+ROOT="${ROOT_DIR:-${SLURM_SUBMIT_DIR:-$PWD}}"
+cd "$ROOT"
 mkdir -p logs/slurm results
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export SIM_MODE=aggregate SIM_N_REPS=500

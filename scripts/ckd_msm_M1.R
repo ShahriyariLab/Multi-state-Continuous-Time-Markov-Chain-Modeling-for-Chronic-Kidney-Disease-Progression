@@ -29,11 +29,15 @@ script_dir <- tryCatch(
 data_dir <- file.path(dirname(script_dir), "data_processed")
 out_dir  <- file.path(dirname(script_dir), "results")
 dir.create(out_dir, showWarnings = FALSE)
-sink(file.path(out_dir, "M1dx.log"), split = TRUE)
+# PANEL_FILE and FIT_PREFIX select the input panel and the output file names.
+panel_file <- Sys.getenv("PANEL_FILE", unset = file.path(data_dir, "ckd_panel_dx_nothin.csv"))
+prefix     <- Sys.getenv("FIT_PREFIX", unset = "M1dx")
+sink(file.path(out_dir, paste0(prefix, ".log")), split = TRUE)
 
 # ── 1. Load data ──────────────────────────────────────────────────────────────
 cat("Loading data...\n")
-dat <- read.csv(file.path(data_dir, "ckd_panel_dx_nothin.csv"), stringsAsFactors = FALSE)
+dat <- read.csv(panel_file, stringsAsFactors = FALSE)
+cat(sprintf("  Panel file: %s\n", panel_file))
 
 cat(sprintf("  Rows: %d | Patients: %d\n", nrow(dat), length(unique(dat$patient_id))))
 cat("  State counts:\n"); print(table(dat$state))
@@ -116,7 +120,9 @@ msm_hom <- msm(
   gen.inits  = TRUE,  
   control    = list(fnscale = 4000, maxit = 3000, reltol = 1e-8)
 )
+if (msm_hom$opt$convergence != 0 || !isTRUE(msm_hom$foundse)) stop("M1 did not converge or has no standard errors")
 cat("M1 converged.\n")
+cat(sprintf("  -2 log-likelihood: %.4f\n", msm_hom$minus2loglik))
 
 # ── 5. Full parameter table ───────────────────────────────────────────────────
 ref_cov <- list(sex = 0, htn_baseline = 0)
@@ -206,7 +212,7 @@ for (i in seq_len(nrow(covprofiles))) {
 }
 
 # Plot 1: Mean survival time from each starting state
-pdf(file.path(out_dir, "M1dx_survival_time.pdf"), width = 3.1, height = 3.5, pointsize = 9)
+pdf(file.path(out_dir, paste0(prefix, "_survival_time.pdf")), width = 3.1, height = 3.5, pointsize = 9)
 par(mar = c(4.0, 4.0, 1.8, 1.2), mgp = c(2.2, 0.6, 0))
 plot(NULL, xlim = c(1, 5), ylim = c(0, max(surv_mat) * 1.1),
      xlab = "Starting CKD stage", ylab = "Expected years until death",
@@ -223,7 +229,7 @@ dev.off()
 
 # Plot 2: P(alive | start Stage 1)
 t_seq <- seq(0, 50, by = 0.5)  # 50-yr horizon: the median from Stage 1 lies beyond 30 yr
-pdf(file.path(out_dir, "M1dx_survival_curve.pdf"), width = 3.1, height = 3.5, pointsize = 9)
+pdf(file.path(out_dir, paste0(prefix, "_survival_curve.pdf")), width = 3.1, height = 3.5, pointsize = 9)
 par(mar = c(4.0, 4.0, 1.8, 1.2), mgp = c(2.2, 0.6, 0))
 plot(NULL, xlim = c(0, 50), ylim = c(0, 1),
      xlab = "Years since CKD Stage 1 diagnosis",
@@ -242,13 +248,13 @@ legend("bottomleft", legend = profile_labels,
        col = profile_cols, lty = profile_ltys, lwd = 1.5, bty = "n", cex = 1)
 dev.off()
 
-cat(sprintf("Plots saved to: %s\n", file.path(out_dir, "M1dx_survival_*.pdf")))
+cat(sprintf("Plots saved to: %s\n", file.path(out_dir, paste0(prefix, "_survival_*.pdf"))))
 
 # ── 8. Save results ───────────────────────────────────────────────────────────
-write.csv(base_rows,     file.path(out_dir, "M1dx_params_baseline.csv"),  row.names = FALSE)
-write.csv(cov_rows,      file.path(out_dir, "M1dx_params_covariates.csv"), row.names = FALSE)
-write.csv(sojourn_table, file.path(out_dir, "M1dx_sojourn_4profiles.csv"), row.names = FALSE)
-saveRDS(msm_hom, file.path(out_dir, "M1dx_msm_hom.rds"))
+write.csv(base_rows,     file.path(out_dir, paste0(prefix, "_params_baseline.csv")),  row.names = FALSE)
+write.csv(cov_rows,      file.path(out_dir, paste0(prefix, "_params_covariates.csv")), row.names = FALSE)
+write.csv(sojourn_table, file.path(out_dir, paste0(prefix, "_sojourn_4profiles.csv")), row.names = FALSE)
+saveRDS(msm_hom, file.path(out_dir, paste0(prefix, "_msm_hom.rds")))
 
 cat(sprintf("\nAll results saved to: %s\n", normalizePath(out_dir)))
 sink()

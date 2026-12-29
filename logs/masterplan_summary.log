@@ -1,0 +1,114 @@
+R version 4.5.3 (2026-03-11) | msm 1.8.2 | -2 log L 2226.934 | optim convergence 0
+
+(1) Rates for females (per year) and sex hazard ratios, 95% CIs:
+ transition rate_female rate_low rate_high hr_sex hr_low hr_high
+       1->2    0.212687 0.079983   0.56557 3.3944 0.7554 15.2534
+       2->3    0.219296 0.146631   0.32797 2.1876 1.2620  3.7921
+       3->4    0.253692 0.184559   0.34872 0.5684 0.3874  0.8339
+       4->5    0.087268 0.052544   0.14494 1.2338 0.6754  2.2537
+       1->6    0.008095 0.002187   0.02996 1.1786 0.5242  2.6501
+       2->6    0.008095 0.002187   0.02996 1.1786 0.5242  2.6501
+       3->6    0.015368 0.006906   0.03420 1.1786 0.5242  2.6501
+       4->6    0.012776 0.004860   0.03359 1.1786 0.5242  2.6501
+
+(2) Free parameters: 12 | observed information eigenvalues 1.39 to 201, condition number 144.7
+    Free parameters (log a_ij for women, beta_ij), estimate and SE:
+     parameter estimate     se
+    log a 1->2  -1.5479 0.4990
+    log a 1->6  -4.8166 0.6676
+    log a 2->3  -1.5173 0.2054
+    log a 3->4  -1.3716 0.1623
+    log a 3->6  -4.1755 0.4081
+    log a 4->5  -2.4388 0.2589
+    log a 4->6  -4.3602 0.4932
+ beta_sex 1->2   1.2221 0.7667
+ beta_sex 1->6   0.1644 0.4134
+ beta_sex 2->3   0.7828 0.2807
+ beta_sex 3->4  -0.5650 0.1956
+ beta_sex 4->5   0.2101 0.3074
+    Largest |correlation| between estimates: -0.853 (beta_sex 1->6, log a 3->6)
+    Correlation matrix:
+              log a 1->2 log a 1->6 log a 2->3 log a 3->4 log a 3->6 log a 4->5
+log a 1->2          1.00       0.00       0.00       0.00       0.00       0.00
+log a 1->6          0.00       1.00      -0.07       0.00       0.05       0.00
+log a 2->3          0.00      -0.07       1.00      -0.01       0.02      -0.03
+log a 3->4          0.00       0.00      -0.01       1.00       0.02      -0.17
+log a 3->6          0.00       0.05       0.02       0.02       1.00      -0.01
+log a 4->5          0.00       0.00      -0.03      -0.17      -0.01       1.00
+log a 4->6          0.00       0.05       0.01      -0.01       0.42       0.01
+beta_sex 1->2      -0.65       0.00       0.00       0.00       0.00       0.00
+beta_sex 1->6       0.00      -0.11      -0.01      -0.01      -0.85       0.00
+beta_sex 2->3       0.00       0.07      -0.73       0.01      -0.03       0.02
+beta_sex 3->4       0.00       0.00       0.01      -0.83      -0.01       0.14
+beta_sex 4->5       0.00       0.00       0.02       0.14       0.00      -0.84
+              log a 4->6 beta_sex 1->2 beta_sex 1->6 beta_sex 2->3
+log a 1->2          0.00         -0.65          0.00          0.00
+log a 1->6          0.05          0.00         -0.11          0.07
+log a 2->3          0.01          0.00         -0.01         -0.73
+log a 3->4         -0.01          0.00         -0.01          0.01
+log a 3->6          0.42          0.00         -0.85         -0.03
+log a 4->5          0.01          0.00          0.00          0.02
+log a 4->6          1.00          0.00         -0.57         -0.01
+beta_sex 1->2       0.00          1.00          0.00          0.00
+beta_sex 1->6      -0.57          0.00          1.00          0.01
+beta_sex 2->3      -0.01          0.00          0.01          1.00
+beta_sex 3->4       0.00          0.00          0.01         -0.01
+beta_sex 4->5       0.00          0.00          0.00         -0.02
+              beta_sex 3->4 beta_sex 4->5
+log a 1->2             0.00          0.00
+log a 1->6             0.00          0.00
+log a 2->3             0.01          0.02
+log a 3->4            -0.83          0.14
+log a 3->6            -0.01          0.00
+log a 4->5             0.14         -0.84
+log a 4->6             0.00          0.00
+beta_sex 1->2          0.00          0.00
+beta_sex 1->6          0.01          0.00
+beta_sex 2->3         -0.01         -0.02
+beta_sex 3->4          1.00         -0.17
+beta_sex 4->5         -0.17          1.00
+
+(3a) pearson.msm:
+     stat df.lower p.lower df.upper p.upper
+ 912.1007      270       0      282       0
+    (0 s)
+    sum of cell contributions 912.101 (statistic 912.101)
+    share of the statistic by transition (largest six):
+  3-5   3-6   2-4   1-3   4-5   3-4 
+0.400 0.155 0.108 0.103 0.082 0.069 
+    cells with expected count < 1: 365 of 528, 87.0% of the statistic
+    ten largest cells: 58.4% of the statistic; largest expected count among them 2.48
+    3 -> 5 (ESKD after a Stage-3 record) by interval group, observed and expected:
+            1    2     3
+observed 7.00 1.00 10.00
+expected 0.23 0.47  2.09
+    interval-length groups (years):
+$`[18.28,51.74)`
+       0% 33.33333% 66.66667%      100% 
+    0.049     0.249     0.311     3.190 
+
+$`[51.74,61.97)`
+       0% 33.33333% 66.66667%      100% 
+    0.005     0.249     0.305     2.982 
+
+$`[61.97,69.76)`
+       0% 33.33333% 66.66667%      100% 
+    0.011     0.249     0.306     3.088 
+
+$`[69.76,90.67]`
+       0% 33.33333% 66.66667%      100% 
+    0.008     0.249     0.307     3.693 
+
+
+(3b) Consecutive eGFR pairs: 3323
+ from to observed  expected  residual
+    1  1       74 7.420e+01 -0.022952
+    1  2        4 6.399e+00 -0.948227
+    1  3        3 3.920e-01  4.165467
+    1  4        0 1.171e-02 -0.108225
+    2  2      515 5.137e+02  0.058995
+    2  3       45 4.858e+01 -0.513624
+    2  4        4 1.757e+00  1.691977
+    3  3     2135 2.135e+03  0.009381
+    3  4      109 1.094e+02 -0.041433
+    4  4      434 4.340e+02  0.000000

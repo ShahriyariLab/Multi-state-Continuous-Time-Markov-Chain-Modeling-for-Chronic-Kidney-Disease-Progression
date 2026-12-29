@@ -1,5 +1,5 @@
 M0 mean -0.0900547 sd 0.0010683; M1 mean -0.0900342 sd 0.0010701; full-data LL/n -0.0900108 (n pairs 2549592); mean paired diff 2.0491e-05
-wrote /Users/qiumengli/Projects/CKD/revise2/results/cv_10x5/M1dx_cv_ll.pdf 
+wrote ./results/cv_10x5/M1dx_cv_ll.pdf 
 Cross-validation splits with parameters: 50
 
 (a) Sex (male vs. female)

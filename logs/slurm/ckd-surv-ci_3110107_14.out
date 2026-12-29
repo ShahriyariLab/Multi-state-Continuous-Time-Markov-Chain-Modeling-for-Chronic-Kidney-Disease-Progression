@@ -1,0 +1,10 @@
+task 14 | B = 1000 | R version 4.4.0 (2024-04-24) | msm 1.8.2 | nhm 0.1.2 | uri-cpu094
+Hessian relative asymmetry: 1.17e-05
+age-dependent model | Female, HTN | start Stage 4
+                    model     profile start quantity    est    low   high
+ age-dependent (entry 60) Female, HTN     4  sojourn  7.635  7.215  8.052
+ age-dependent (entry 60) Female, HTN     4     surv 20.477 18.769 22.416
+ delta_low delta_high
+      7.22      8.051
+     18.66     22.294
+elapsed 9585 s

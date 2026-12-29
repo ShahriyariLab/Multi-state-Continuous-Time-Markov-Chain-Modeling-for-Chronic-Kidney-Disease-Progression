@@ -1,0 +1,4 @@
+task 22 | B = 1000 | R version 4.4.0 (2024-04-24) | msm 1.8.2 | nhm 0.1.2 | cpu007
+Hessian relative asymmetry: 1.17e-05
+age-dependent model | Male, no HTN | survival from Stage 1
+elapsed 5840 s

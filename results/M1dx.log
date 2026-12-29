@@ -169,6 +169,6 @@ null device
           1 
 null device 
           1 
-Plots saved to: /home/qiumengli_umass_edu/Projects/CKD/revise2/results/M1dx_survival_*.pdf
+Plots saved to: ./results/M1dx_survival_*.pdf
 
-All results saved to: /home/qiumengli_umass_edu/Projects/CKD/revise2/results
+All results saved to: ./results

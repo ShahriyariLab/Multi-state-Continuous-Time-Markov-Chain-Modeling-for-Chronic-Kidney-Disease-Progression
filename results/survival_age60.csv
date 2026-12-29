@@ -1,0 +1,89 @@
+"profile","model","quantity","value"
+"Female, no HTN","M1","sojourn_S1",3.81349056879662
+"Female, no HTN","M1","sojourn_S2",7.66873865315874
+"Female, no HTN","M1","sojourn_S3",8.07171528043936
+"Female, no HTN","M1","sojourn_S4",8.09737911019309
+"Female, no HTN","M1","sojourn_S5",16.7608759792995
+"Female, no HTN","M1","surv_S1",37.2118798342191
+"Female, no HTN","M1","surv_S2",34.9947858968145
+"Female, no HTN","M1","surv_S3",30.0091375198683
+"Female, no HTN","M1","surv_S4",23.8931421648535
+"Female, no HTN","M1","surv_S5",16.7608759792995
+"Female, no HTN","M1","median_surv_S1",33.9991256841354
+"Female, no HTN","age-dependent (entry 60)","sojourn_S1",3.83390766468437
+"Female, no HTN","age-dependent (entry 60)","sojourn_S2",7.54703219788555
+"Female, no HTN","age-dependent (entry 60)","sojourn_S3",7.98323353549637
+"Female, no HTN","age-dependent (entry 60)","sojourn_S4",8.16235650791902
+"Female, no HTN","age-dependent (entry 60)","sojourn_S5",15.3493031953159
+"Female, no HTN","age-dependent (entry 60)","surv_S1",31.38307029904
+"Female, no HTN","age-dependent (entry 60)","surv_S2",30.0579359603675
+"Female, no HTN","age-dependent (entry 60)","surv_S3",26.5979918312952
+"Female, no HTN","age-dependent (entry 60)","surv_S4",21.5418137526638
+"Female, no HTN","age-dependent (entry 60)","surv_S5",15.3493031953159
+"Female, no HTN","age-dependent (entry 60)","median_surv_S1",30.1359343581454
+"Male, no HTN","M1","sojourn_S1",3.79749258647187
+"Male, no HTN","M1","sojourn_S2",7.31940094732455
+"Male, no HTN","M1","sojourn_S3",7.46673191001288
+"Male, no HTN","M1","sojourn_S4",7.2923826886408
+"Male, no HTN","M1","sojourn_S5",17.3809997903235
+"Male, no HTN","M1","surv_S1",33.766622631991
+"Male, no HTN","M1","surv_S2",31.7999008584572
+"Male, no HTN","M1","surv_S3",27.8260829993634
+"Male, no HTN","M1","surv_S4",22.9177818360673
+"Male, no HTN","M1","surv_S5",17.3809997903235
+"Male, no HTN","M1","median_surv_S1",30.1386122064147
+"Male, no HTN","age-dependent (entry 60)","sojourn_S1",3.80182032539735
+"Male, no HTN","age-dependent (entry 60)","sojourn_S2",7.13513265710152
+"Male, no HTN","age-dependent (entry 60)","sojourn_S3",7.3685270063507
+"Male, no HTN","age-dependent (entry 60)","sojourn_S4",7.34382623034724
+"Male, no HTN","age-dependent (entry 60)","sojourn_S5",15.6586971367501
+"Male, no HTN","age-dependent (entry 60)","surv_S1",27.557241889949
+"Male, no HTN","age-dependent (entry 60)","surv_S2",26.6342021704428
+"Male, no HTN","age-dependent (entry 60)","surv_S3",24.3149527950993
+"Male, no HTN","age-dependent (entry 60)","surv_S4",20.4532985049019
+"Male, no HTN","age-dependent (entry 60)","surv_S5",15.6586971367501
+"Male, no HTN","age-dependent (entry 60)","median_surv_S1",25.9743880981794
+"Female, HTN","M1","sojourn_S1",3.90105731448429
+"Female, HTN","M1","sojourn_S2",7.6659702552376
+"Female, HTN","M1","sojourn_S3",8.20281057778896
+"Female, HTN","M1","sojourn_S4",7.59796770616294
+"Female, HTN","M1","sojourn_S5",16.091000782189
+"Female, HTN","M1","surv_S1",37.5742451441504
+"Female, HTN","M1","surv_S2",34.819904729827
+"Female, HTN","M1","surv_S3",29.0790511544464
+"Female, HTN","M1","surv_S4",22.7421609895553
+"Female, HTN","M1","surv_S5",16.091000782189
+"Female, HTN","M1","median_surv_S1",34.3982766718888
+"Female, HTN","age-dependent (entry 60)","sojourn_S1",3.91067620878102
+"Female, HTN","age-dependent (entry 60)","sojourn_S2",7.54929901936001
+"Female, HTN","age-dependent (entry 60)","sojourn_S3",8.07961697299072
+"Female, HTN","age-dependent (entry 60)","sojourn_S4",7.63534834106631
+"Female, HTN","age-dependent (entry 60)","sojourn_S5",14.7165236036133
+"Female, HTN","age-dependent (entry 60)","surv_S1",31.5281815032677
+"Female, HTN","age-dependent (entry 60)","surv_S2",29.8064204470436
+"Female, HTN","age-dependent (entry 60)","surv_S3",25.6620398968599
+"Female, HTN","age-dependent (entry 60)","surv_S4",20.4766242284358
+"Female, HTN","age-dependent (entry 60)","surv_S5",14.7165236036133
+"Female, HTN","age-dependent (entry 60)","median_surv_S1",30.2918974726433
+"Male, HTN","M1","sojourn_S1",3.89826909857605
+"Male, HTN","M1","sojourn_S2",7.38161058762527
+"Male, HTN","M1","sojourn_S3",7.58741822083695
+"Male, HTN","M1","sojourn_S4",6.8357301584582
+"Male, HTN","M1","sojourn_S5",16.686340353973
+"Male, HTN","M1","surv_S1",34.4780275244923
+"Male, HTN","M1","surv_S2",31.9106742657544
+"Male, HTN","M1","surv_S3",26.9495260153354
+"Male, HTN","M1","surv_S4",21.8015027668682
+"Male, HTN","M1","surv_S5",16.686340353973
+"Male, HTN","M1","median_surv_S1",31.0180076416256
+"Male, HTN","age-dependent (entry 60)","sojourn_S1",3.8901131178551
+"Male, HTN","age-dependent (entry 60)","sojourn_S2",7.20512682445884
+"Male, HTN","age-dependent (entry 60)","sojourn_S3",7.44693875054787
+"Male, HTN","age-dependent (entry 60)","sojourn_S4",6.8505155312782
+"Male, HTN","age-dependent (entry 60)","sojourn_S5",15.0147376777488
+"Male, HTN","age-dependent (entry 60)","surv_S1",27.9461169282109
+"Male, HTN","age-dependent (entry 60)","surv_S2",26.5870313438888
+"Male, HTN","age-dependent (entry 60)","surv_S3",23.3853079167203
+"Male, HTN","age-dependent (entry 60)","surv_S4",19.3940682491847
+"Male, HTN","age-dependent (entry 60)","surv_S5",15.0147376777488
+"Male, HTN","age-dependent (entry 60)","median_surv_S1",26.5031684527901

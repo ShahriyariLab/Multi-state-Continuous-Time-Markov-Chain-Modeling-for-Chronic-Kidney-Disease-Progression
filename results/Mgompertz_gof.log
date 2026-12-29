@@ -1,6 +1,6 @@
 Full Gompertz GOF (nhm fit): substeps of at most 0.02 yr with midpoint ages
-Panel: /Users/qiumengli/Projects/CKD/revise2/data_processed/ckd_panel_dx_nothin.csv 
-Model: /Users/qiumengli/Projects/CKD/revise2/results/Mgompertz_nhm.rds 
+Panel: ./data_processed/ckd_panel_dx_nothin.csv 
+Model: ./results/Mgompertz_nhm.rds 
 Patients: 22360 | pairs: 2549592 
 Uniformization vs matrix exponential: 203 pairs; max absolute error = 7.181145e-12 
 Substep 0.02 vs 0.004 yr: max absolute difference = 2.550099e-09 

@@ -1,0 +1,77 @@
+Stratified observed-vs-expected transition check (homogeneous M1)
+=================================================================
+
+Panel: 2506325 rows, 22059 patients
+Consecutive observation pairs: 2484266
+  observed outcomes: stay 2439717, progression 40722, death 3827
+
+  covariate pattern sex=0 htn=0: 195003 pairs, 375 distinct dt
+  covariate pattern sex=0 htn=1: 824770 pairs, 469 distinct dt
+  covariate pattern sex=1 htn=0: 234860 pairs, 396 distinct dt
+  covariate pattern sex=1 htn=1: 1229633 pairs, 497 distinct dt
+
+
+=== By age at the start of the interval ===
+ stratum n_pairs O_stay   E_stay O_prog  E_prog O_death E_death resid_stay
+     <50  491388 478296 477675.3  12716 12671.6     376  1041.1       0.90
+   50-59  567470 555691 555439.5  10921 11019.5     858  1011.0       0.34
+   60-69  582530 572353 572648.2   9057  8990.9    1120   890.9      -0.39
+   70-79  457561 451642 451962.9   5055  5064.3     864   533.8      -0.48
+    >=80  385317 381735 381944.5   2973  3029.0     609   343.5      -0.34
+ resid_prog resid_death chisq_contrib
+       0.39      -20.61        425.86
+      -0.94       -4.81         24.15
+       0.70        7.67         59.54
+      -0.13       14.29        204.54
+      -1.02       14.33        206.41
+
+
+=== By interval length dt (years) ===
+ stratum n_pairs  O_stay    E_stay O_prog  E_prog O_death E_death resid_stay
+    <0.4 2308701 2282311 2284503.7  22790 21744.4    3600  2452.9      -1.45
+ 0.4-0.5   54745   51777   50969.9   2896  3491.3      72   283.8       3.57
+ 0.5-0.6   26419   24482   24080.1   1890  2170.6      47   168.3       2.59
+ 0.6-1.0   62958   55920   54838.2   6948  7571.7      90   548.1       4.62
+    >1.0   31443   25227   25278.4   6198  5797.3      18   367.2      -0.32
+ resid_prog resid_death chisq_contrib
+       7.09       23.16        588.84
+     -10.08      -12.57        272.33
+      -6.02       -9.35        130.38
+      -7.17      -19.57        455.62
+       5.26      -18.22        359.91
+
+
+=== By starting state ===
+ stratum n_pairs O_stay   E_stay O_prog  E_prog O_death E_death resid_stay
+ Stage 1  308387 291789 291643.8  15879 15971.6     719   771.6       0.27
+ Stage 2  696612 682798 682836.8  12587 12575.8    1227  1199.4      -0.05
+ Stage 3  870633 860584 860899.6   9031  8745.2    1018   988.2      -0.34
+ Stage 4  494550 490990 490730.0   3225  3482.7     335   337.4       0.37
+ Stage 5  114084 113556 113560.2      0     0.0     528   523.8      -0.01
+ resid_prog resid_death chisq_contrib
+      -0.73       -1.89          4.19
+       0.10        0.80          0.65
+       3.06        0.95         10.35
+      -4.37       -0.13         19.22
+         NA        0.18          0.03
+
+
+=== By covariate group ===
+        stratum n_pairs  O_stay    E_stay O_prog  E_prog O_death E_death
+ Female, no HTN  195003  192494  192499.4   2310  2299.9     199   203.6
+   Male, no HTN  234860  231734  231732.6   2786  2792.5     340   334.9
+    Female, HTN  824770  809809  809802.5  13909 13922.3    1052  1045.1
+      Male, HTN 1229633 1205680 1205635.8  21717 21760.5    2236  2236.6
+ resid_stay resid_prog resid_death chisq_contrib
+      -0.01       0.21       -0.33          0.15
+       0.00      -0.12        0.28          0.09
+       0.01      -0.11        0.21          0.06
+       0.04      -0.30       -0.01          0.09
+
+
+Overall observed vs expected:
+  stay:        O =  2439717   E =  2439670.4   resid =      0.0
+  progression: O =    40722   E =    40775.3   resid =     -0.3
+  death:       O =     3827   E =     3820.3   resid =      0.1
+
+Saved: M1dx_gof_stratified_{age,interval,startstate,covariate}.csv

@@ -1,8 +1,9 @@
 # Raw Synthea export and the Synthea jar are archived on Zenodo (too large for GitHub)
 /synthea_output/csv/
 /synthea_v4.0.0.jar
-# Unpacked analytic panel (the repository ships data_processed/ckd_panel_dx_nothin.csv.gz)
+# Unpacked analytic panels (the repository ships the .csv.gz files)
 /data_processed/ckd_panel_dx_nothin.csv
+/data_processed/ckd_panel_dx_nodxegfr.csv
 /data_processed/cache/
 __pycache__/
 *.py[cod]

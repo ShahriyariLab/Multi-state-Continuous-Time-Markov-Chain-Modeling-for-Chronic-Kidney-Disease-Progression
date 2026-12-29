@@ -15,8 +15,8 @@
 #   sbatch --dependency=afterany:$JOB scripts/submit_param_recovery_aggregate.sh
 # A task that is cut off can be resubmitted (e.g. sbatch --array=3 ...): finished replicates are skipped.
 set -euo pipefail
-R2="${REVISE2_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
-cd "$R2"
+ROOT="${ROOT_DIR:-${SLURM_SUBMIT_DIR:-$PWD}}"
+cd "$ROOT"
 test -f scripts/sim_parameter_recovery.R
 test -f results/M1dx_msm_hom.rds
 test -f data_processed/ckd_panel_dx_nothin.csv

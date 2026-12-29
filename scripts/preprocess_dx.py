@@ -3,6 +3,10 @@ Assign the latest recorded stage at eGFR timestamps and diagnosis dates.
 Censor observations/deaths at transplant; check monotonicity without correction.
 Require at least two records per patient. RAW_DIR supplies Synthea CSV inputs.
 Output: ckd_panel_dx_nothin.csv and preprocess_dx_summary.csv.
+
+With DROP_DX_EGFR=1, the diagnosis dates and the eGFR measurements recorded on the same dates are not
+used as observation times (stages are still taken from the diagnoses; Appendix C.6).
+Output: ckd_panel_dx_nodxegfr.csv, preprocess_dx_nodxegfr_summary.csv.
 """
 import os, subprocess, shlex
 import pandas as pd
@@ -15,6 +19,9 @@ OUT = os.environ.get("PROCESSED_DIR", os.path.join(HERE, "..", "data_processed")
 CACHE = os.path.join(OUT, "cache")
 os.makedirs(CACHE, exist_ok=True)
 summary = {}
+DROP_DX_EGFR = os.environ.get("DROP_DX_EGFR", "0") == "1"
+TAG = "nodxegfr" if DROP_DX_EGFR else "nothin"
+summary["drop_dx_egfr"] = int(DROP_DX_EGFR)
 
 print("Loading conditions...")
 cond = pd.read_csv(f"{RAW}/conditions.csv", usecols=["PATIENT", "START", "DESCRIPTION"])
@@ -66,7 +73,15 @@ obs["DATE"] = pd.to_datetime(obs["DATE"]).dt.tz_localize(None)
 obs = obs.drop_duplicates(["PATIENT", "DATE"])
 obs["source"] = "egfr"
 dx_rows = dx.rename(columns={"START": "DATE"})[["PATIENT", "DATE"]].assign(source="dx")
-obs = pd.concat([obs, dx_rows], ignore_index=True)
+if DROP_DX_EGFR:
+    # diagnosis dates have no time of day, and ages are in whole days, so match on the calendar day
+    day = pd.MultiIndex.from_arrays([obs["PATIENT"], obs["DATE"].dt.normalize()])
+    at_dx = day.isin(pd.MultiIndex.from_arrays([dx_rows["PATIENT"], dx_rows["DATE"].dt.normalize()]))
+    summary["egfr_rows_on_dx_day_dropped"] = int(at_dx.sum())
+    print(f"  eGFR records on a stage-diagnosis day (dropped): {int(at_dx.sum()):,}")
+    obs = obs[~at_dx]
+else:
+    obs = pd.concat([obs, dx_rows], ignore_index=True)
 
 print("Cohort-entry filter (on/after first CKD diagnosis)...")
 obs = obs[obs["DATE"] >= obs["PATIENT"].map(ckd_dx_date)]
@@ -129,11 +144,11 @@ def min_two(p):
     return p[p["patient_id"].isin(n[n >= 2].index)].reset_index(drop=True)
 
 panel = min_two(panel)
-panel.to_csv(os.path.join(OUT, "ckd_panel_dx_nothin.csv"), index=False)
+panel.to_csv(os.path.join(OUT, f"ckd_panel_dx_{TAG}.csv"), index=False)
 same = panel["patient_id"].eq(panel["patient_id"].shift())
 summary.update(rows=len(panel), patients=panel["patient_id"].nunique(),
                pairs=int(same.sum()), backward_pairs=int((panel["state"].diff().lt(0) & same).sum()),
                deaths=int(panel["state"].eq(6).sum()))
 print("State distribution:\n" + panel["state"].value_counts().sort_index().to_string())
-pd.Series(summary).to_csv(os.path.join(OUT, "preprocess_dx_summary.csv"), header=["value"])
+pd.Series(summary).to_csv(os.path.join(OUT, "preprocess_dx_summary.csv" if TAG == "nothin" else f"preprocess_dx_{TAG}_summary.csv"), header=["value"])
 print(pd.Series(summary).to_string())
