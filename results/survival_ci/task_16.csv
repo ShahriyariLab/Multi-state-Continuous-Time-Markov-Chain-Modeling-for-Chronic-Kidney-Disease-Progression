@@ -1,0 +1,3 @@
+"model","profile","start","quantity","est","low","high","delta_low","delta_high"
+"age-dependent (entry 60)","Male, HTN",1,"sojourn",3.8901131178551,3.81071374024093,3.97871210135067,3.80505511086736,3.97516891783382
+"age-dependent (entry 60)","Male, HTN",1,"surv",27.9461169282109,26.7910045594491,29.4691782872438,26.6904148946617,29.2018192296514

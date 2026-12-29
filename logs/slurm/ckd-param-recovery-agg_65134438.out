@@ -88,5 +88,5 @@ Minutes per replicate (wall, per worker): median 2.6, range 1.6-5.4
      -9.74802    -0.039257   0.9169  0.9155 0.012477
 
 Coverage: mean 0.9507, range 0.9155-0.9678 | SE ratio: median 1.014, range 0.917-1.094 | |bias|/SD max 0.075 | |bias|>2 MCSE: 0 of 27
-Saved: /home/qiumengli_umass_edu/Projects/CKD/revise2/results/param_recovery_summary.csv
+Saved: ./results/param_recovery_summary.csv
 Finished 2026-10-01 18:26:31

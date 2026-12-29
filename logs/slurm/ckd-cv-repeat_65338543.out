@@ -65,9 +65,9 @@ Saved: M1dx_cv_stratified_{outcome,startstate,horizon}.csv
   Patient-level bootstrap (2000 resamples) 95% CI for mean advantage: [-0.00006, 0.00020]
 Saved: M1dx_cv_patient_level.csv, M1dx_cv_patient_level_summary.csv
 
-Loading final model from /home/qiumengli_umass_edu/Projects/CKD/revise2/results/M1dx_msm_hom.rds
-Saved: /home/qiumengli_umass_edu/Projects/CKD/revise2/results/cv_10x5/M1dx_cv_metrics.csv  (50 rows + mean/sd)
-Saved: /home/qiumengli_umass_edu/Projects/CKD/revise2/results/cv_10x5/M1dx_cv_params.csv  (50 rows + mean/sd + full)
+Loading final model from ./results/M1dx_msm_hom.rds
+Saved: ./results/cv_10x5/M1dx_cv_metrics.csv  (50 rows + mean/sd)
+Saved: ./results/cv_10x5/M1dx_cv_params.csv  (50 rows + mean/sd + full)
 Saved: M1dx_cv_oos_prevalence_summary.csv
 ===== Done =====
 Finished 10 x 5-fold CV at Wed Oct  7 12:34:50 AM UTC 2026

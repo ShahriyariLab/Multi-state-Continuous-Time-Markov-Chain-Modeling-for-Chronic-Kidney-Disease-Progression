@@ -1,0 +1,48 @@
+npt = 4001
+horizon = 200
+R 4.4.0 | msm 1.8.2 | nhm 0.1.2 | fits from ./results
+        profile       quantity     M1 age-dependent (entry 60)
+    Female, HTN median_surv_S1 34.398                   30.292
+ Female, no HTN median_surv_S1 33.999                   30.136
+      Male, HTN median_surv_S1 31.018                   26.503
+   Male, no HTN median_surv_S1 30.139                   25.974
+    Female, HTN     sojourn_S1  3.901                    3.911
+ Female, no HTN     sojourn_S1  3.813                    3.834
+      Male, HTN     sojourn_S1  3.898                    3.890
+   Male, no HTN     sojourn_S1  3.797                    3.802
+    Female, HTN     sojourn_S2  7.666                    7.549
+ Female, no HTN     sojourn_S2  7.669                    7.547
+      Male, HTN     sojourn_S2  7.382                    7.205
+   Male, no HTN     sojourn_S2  7.319                    7.135
+    Female, HTN     sojourn_S3  8.203                    8.080
+ Female, no HTN     sojourn_S3  8.072                    7.983
+      Male, HTN     sojourn_S3  7.587                    7.447
+   Male, no HTN     sojourn_S3  7.467                    7.369
+    Female, HTN     sojourn_S4  7.598                    7.635
+ Female, no HTN     sojourn_S4  8.097                    8.162
+      Male, HTN     sojourn_S4  6.836                    6.851
+   Male, no HTN     sojourn_S4  7.292                    7.344
+    Female, HTN     sojourn_S5 16.091                   14.717
+ Female, no HTN     sojourn_S5 16.761                   15.349
+      Male, HTN     sojourn_S5 16.686                   15.015
+   Male, no HTN     sojourn_S5 17.381                   15.659
+    Female, HTN        surv_S1 37.574                   31.528
+ Female, no HTN        surv_S1 37.212                   31.383
+      Male, HTN        surv_S1 34.478                   27.946
+   Male, no HTN        surv_S1 33.767                   27.557
+    Female, HTN        surv_S2 34.820                   29.806
+ Female, no HTN        surv_S2 34.995                   30.058
+      Male, HTN        surv_S2 31.911                   26.587
+   Male, no HTN        surv_S2 31.800                   26.634
+    Female, HTN        surv_S3 29.079                   25.662
+ Female, no HTN        surv_S3 30.009                   26.598
+      Male, HTN        surv_S3 26.950                   23.385
+   Male, no HTN        surv_S3 27.826                   24.315
+    Female, HTN        surv_S4 22.742                   20.477
+ Female, no HTN        surv_S4 23.893                   21.542
+      Male, HTN        surv_S4 21.802                   19.394
+   Male, no HTN        surv_S4 22.918                   20.453
+    Female, HTN        surv_S5 16.091                   14.717
+ Female, no HTN        surv_S5 16.761                   15.349
+      Male, HTN        surv_S5 16.686                   15.015
+   Male, no HTN        surv_S5 17.381                   15.659

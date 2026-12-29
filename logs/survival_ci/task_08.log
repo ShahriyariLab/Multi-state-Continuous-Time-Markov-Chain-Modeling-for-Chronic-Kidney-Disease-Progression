@@ -1,0 +1,10 @@
+task 8 | B = 1000 | R version 4.4.0 (2024-04-24) | msm 1.8.2 | nhm 0.1.2 | uri-cpu083
+Hessian relative asymmetry: 1.17e-05
+age-dependent model | Male, no HTN | start Stage 3
+                    model      profile start quantity    est    low   high
+ age-dependent (entry 60) Male, no HTN     3  sojourn  7.369  6.984  7.827
+ age-dependent (entry 60) Male, no HTN     3     surv 24.315 21.980 27.357
+ delta_low delta_high
+     6.955      7.782
+    21.587     27.043
+elapsed 10615 s

@@ -10,19 +10,19 @@
 
 # Submit from the repository root with an activated R environment.
 set -euo pipefail
-R2="${REVISE2_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
-cd "$R2"
+ROOT="${ROOT_DIR:-${SLURM_SUBMIT_DIR:-$PWD}}"
+cd "$ROOT"
 test -f scripts/ckd_msm_M1.R
 mkdir -p logs/slurm results
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 
-OUT_DIR="${R2}/results/cv_10x5"
-PANEL_FILE="${R2}/data_processed/ckd_panel_dx_nothin.csv"
+OUT_DIR="${ROOT}/results/cv_10x5"
+PANEL_FILE="${ROOT}/data_processed/ckd_panel_dx_nothin.csv"
 
 mkdir -p "${OUT_DIR}"
 export OUT_DIR
 export PANEL_FILE
-export MSM_FINAL_RDS="${R2}/results/M1dx_msm_hom.rds"
+export MSM_FINAL_RDS="${ROOT}/results/M1dx_msm_hom.rds"
 export N_REPEATS=10
 export N_FOLDS=5
 export MC_CORES="${SLURM_CPUS_PER_TASK:-10}"

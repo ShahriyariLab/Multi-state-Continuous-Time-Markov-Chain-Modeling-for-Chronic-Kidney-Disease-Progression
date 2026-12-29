@@ -15,8 +15,8 @@
 # system per covariate pattern (four: sex x hypertension), so NCORES=4; the remaining cores
 # leave room for the msm fit and the Hessian.
 set -euo pipefail
-R2="${REVISE2_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
-cd "$R2"
+ROOT="${ROOT_DIR:-${SLURM_SUBMIT_DIR:-$PWD}}"
+cd "$ROOT"
 test -f scripts/nhm_gompertz.R
 mkdir -p logs/slurm results
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

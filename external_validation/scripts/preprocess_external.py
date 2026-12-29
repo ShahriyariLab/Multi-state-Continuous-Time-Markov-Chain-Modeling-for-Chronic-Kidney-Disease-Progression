@@ -120,7 +120,7 @@ def build(df, label):
     pure_cummax = d.groupby("patient_id")["state_raw"].cummax()
     _diff  = d.groupby("patient_id")["state_raw"].diff()
     n_back = int((_diff < 0).sum())
-    n_back1 = int((_diff == -1).sum())          # single-stage share, quoted in Appendix C.2
+    n_back1 = int((_diff == -1).sum())          # single-stage share, quoted in Appendix C.11
     n_alt  = int((d["state"] != d["state_raw"]).sum())
     print(f"  raw backward pairs: {n_back} "
           f"({100*n_back/(len(d)-d.patient_id.nunique()):.1f}% of pairs); "

@@ -2,9 +2,9 @@
 Companion of manuscript_numbers.R. Writes checks/manuscript_numbers_py.log.
 Run from the repository root:  RAW_DIR=/path/to/synthea/output/csv python checks/manuscript_numbers.py
 
-  * hypertension at entry and later onset during follow-up (Limitations, fifth item)
+  * hypertension at entry and later onset during follow-up (Limitations, fourth item)
   * patients censored at transplant and deaths after a transplant (Limitations, second item)
-  * patient-level cross-validation summary (Section 4.3 and Table C6)
+  * patient-level cross-validation summary (Section 4.3 and Table C8)
 """
 import os, subprocess, io
 import numpy as np, pandas as pd

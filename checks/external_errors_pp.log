@@ -1,0 +1,9 @@
+      cohort    model htn n_cells RMSE_pp MAE_pp
+1 masterplan Gompertz   0       9    2.79   2.24
+2 nephrotest Gompertz   0       9   10.60   7.24
+3 masterplan       M1   0       9    2.79   2.24
+4 nephrotest       M1   0       9   10.69   7.36
+5 masterplan Gompertz   1       9    2.76   2.23
+6 nephrotest Gompertz   1       9   10.51   7.18
+7 masterplan       M1   1       9    2.76   2.23
+8 nephrotest       M1   1       9   10.61   7.30

@@ -1,0 +1,33 @@
+Loading conditions...
+  CKD patients: 22,554
+  patients with a transplant record: 6,767
+Loading patients...
+Cohort-entry filter (on/after first CKD diagnosis)...
+Transplant censoring (drop everything on/after first transplant record)...
+  dropped 249,225 rows
+Assigning the diagnosed stage at each observation time...
+  rows before any stage diagnosis (dropped): 0
+  diagnosis-derived stage sequences are monotone; no correction applied
+Death rows (only deaths before any transplant)...
+State distribution:
+state
+1    331855
+2    719385
+3    887396
+4    508803
+5    120631
+6      3882
+drop_dx_obs                           0
+ckd_patients                      22554
+patients_with_transplant           6767
+rows_dropped_post_transplant     249225
+rows_without_stage_diagnosis          0
+backward_pairs_before_death           0
+deaths_total_ckd                   7529
+deaths_kept_pre_transplant         3882
+rows                            2571952
+patients                          22360
+pairs                           2549592
+backward_pairs                        0
+deaths                             3882
+BASELINE PANEL IDENTICAL
